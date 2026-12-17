@@ -189,11 +189,11 @@ export default () => {
               </Input>
             </FormGroup>
             <div className="d-flex justify-start">
-              <Label for="wheel-position-yes" className="mr-3 mb-0">
+              <span id="wheel-position-label" className="form-label mr-3 mb-0">
                 ДЕСЕН ВОЛАН?
-              </Label>
+              </span>
               &nbsp; &nbsp;
-              <div className="custom-control custom-radio custom-control-inline">
+              <div className="custom-control custom-radio custom-control-inline" role="radiogroup" aria-labelledby="wheel-position-label">
                 <FormGroup
                   check
                   inline
@@ -235,11 +235,11 @@ export default () => {
               </div>
             </div>
             <div className="d-flex justify-start mt-3">
-              <Label for="cabriolet-yes" className="mr-3 mb-0">
+              <span id="cabriolet-label" className="form-label mr-3 mb-0">
                 КАБРИОЛЕТ?
-              </Label>
+              </span>
               &nbsp; &nbsp;
-              <div className="custom-control custom-radio custom-control-inline">
+              <div className="custom-control custom-radio custom-control-inline" role="radiogroup" aria-labelledby="cabriolet-label">
                 <FormGroup
                   check
                   inline
@@ -281,11 +281,11 @@ export default () => {
               </div>
             </div>
             <div className="d-flex justify-start mt-3">
-              <Label for="taxi-training-yes" className="mr-3 mb-0">
+              <span id="taxi-training-label" className="form-label mr-3 mb-0">
                 ТАКСИ/УЧЕБЕН?
-              </Label>
+              </span>
               &nbsp; &nbsp;
-              <div className="custom-control custom-radio custom-control-inline">
+              <div className="custom-control custom-radio custom-control-inline" role="radiogroup" aria-labelledby="taxi-training-label">
                 <FormGroup
                   check
                   inline

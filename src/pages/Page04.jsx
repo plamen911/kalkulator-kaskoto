@@ -302,12 +302,12 @@ export default () => {
                   </ListGroupItem>
                   <ListGroupItem>
                     <Row>
-                      <Col sm={8} md={9}>
+                      <Col sm={8} md={9} id="has-lost-keys-label">
                         3. Известно ли Ви е да са изгубвани (крадени) ключове и/или дистанционните за алармената с-ма и
                         имобилайзер, и/или свидетелството за регистрация на МПС?
                       </Col>
                       <Col sm={4} md={3}>
-                        <div className="custom-control custom-radio custom-control-inline">
+                        <div className="custom-control custom-radio custom-control-inline" role="radiogroup" aria-labelledby="has-lost-keys-label">
                           <FormGroup
                             check
                             inline
@@ -352,11 +352,11 @@ export default () => {
                   </ListGroupItem>
                   <ListGroupItem>
                     <Row>
-                      <Col sm={8} md={9}>
+                      <Col sm={8} md={9} id="past-theft-label">
                         4. Известно ли Ви е МПС да е било противозаконно отнемано или да е имало опити за кражбата му?
                       </Col>
                       <Col sm={4} md={3}>
-                        <div className="custom-control custom-radio custom-control-inline">
+                        <div className="custom-control custom-radio custom-control-inline" role="radiogroup" aria-labelledby="past-theft-label">
                           <FormGroup
                             check
                             inline
@@ -401,11 +401,11 @@ export default () => {
                   </ListGroupItem>
                   <ListGroupItem>
                     <Row>
-                      <Col sm={8} md={9}>
+                      <Col sm={8} md={9} id="future-pledge-label">
                         5. Ще бъде ли МПС обект на залог за получаване на кредит/заем?
                       </Col>
                       <Col sm={4} md={3}>
-                        <div className="custom-control custom-radio custom-control-inline">
+                        <div className="custom-control custom-radio custom-control-inline" role="radiogroup" aria-labelledby="future-pledge-label">
                           <FormGroup
                             check
                             inline
