@@ -26,6 +26,7 @@ myreadme.md
 
 # FTP deploy credentials
 deploy.env
-deploy.sh
 CLAUDE.md
 .htaccess_bkp_2025-04-06
+# Live files saved by deploy.sh before it replaces them
+deploy-backups
