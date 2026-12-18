@@ -1,7 +1,8 @@
 import axios from 'axios'
 
-const API_URL = 'https://daike.eu/api/kaskoto'
-//const API_URL = 'http://localhost:3000/api/kaskoto'
+// In `npm run dev` the Vite server forwards /api to daike.eu (see vite.config.js),
+// because the API only allows its real sites (CORS). The build talks to it directly.
+const API_URL = import.meta.env.DEV ? '/api/kaskoto' : 'https://daike.eu/api/kaskoto'
 
 axios.defaults.headers.post['Content-Type'] = 'application/json'
 
