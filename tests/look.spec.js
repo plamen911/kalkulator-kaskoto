@@ -87,3 +87,23 @@ test('the confirmation follows the client\'s design', async ({ page }) => {
   const phone = await box(page.locator('a[href^="tel:"]').first())
   expect(phone.y).toBeGreaterThanOrEqual(email.y + email.height)
 })
+
+for (const width of [320, 360, 1200]) {
+  test(`the eye is inside its full-width offer card at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await mockApi(page)
+    await goToStep(page, 1)
+    await pickAmount(page)
+    const card = page.getByRole('button', { name: /^С право на доверен сервиз/i })
+    const eye = page.getByRole('button', { name: /Виж подробности за „С право на доверен сервиз“/i })
+    const [cardBox, eyeBox, priceBox, listBox] = await Promise.all(
+      [card, eye, card.locator('del'), card.locator('xpath=../..')].map(locator => locator.boundingBox()))
+    expect(cardBox.width).toBeCloseTo(listBox.width, 0)
+    expect(eyeBox.x + eyeBox.width).toBeLessThanOrEqual(cardBox.x + cardBox.width)
+    expect(eyeBox.x).toBeGreaterThanOrEqual(priceBox.x + priceBox.width)
+    // The eye opens the explanation and does not choose the offer
+    await eye.click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(page.getByText('Стъпка 1 от 5')).toBeVisible()
+  })
+}

@@ -150,20 +150,23 @@ export default () => {
             <h3 className="text-base sm:text-lg font-medium text-gray-800 mb-2 sm:mb-3">Изберете начин на обезщетяване</h3>
             <div className="space-y-2 sm:space-y-3">
               {offers.map(offer => (
-                <div key={offer.type} className="flex items-center gap-1">
+                <div key={offer.type} className="relative">
                   <button
                     type="button"
                     onClick={() => chooseOffer(offer.type)}
-                    className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-gray-300 bg-gray-100 p-3 text-left hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:p-4"
+                    className="flex w-full min-w-0 flex-col justify-between gap-1 rounded-lg min-[360px]:flex-row min-[360px]:items-center min-[360px]:gap-2 border border-gray-300 bg-gray-100 py-3 pl-3 pr-12 text-left hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:py-4 sm:pl-4 sm:pr-16"
                   >
                     <span className="font-semibold text-gray-800">{offer.label}</span>
-                    <span className="shrink-0 text-right">
+                    <span className="shrink-0 min-[360px]:text-right">
                       <del className="block whitespace-nowrap text-xs text-gray-600">{formatCurrency(selectedPrice[offer.type].standard_price)}</del>
                       <span className="block whitespace-nowrap font-semibold text-primary">{formatCurrency(selectedPrice[offer.type].discount_price)}</span>
                       <span className="block text-xs text-gray-600">с {discountPercents}% отстъпка</span>
                     </span>
                   </button>
-                  <InfoButton title={offer.label}>{offer.explanation}</InfoButton>
+                  {/* Over the card, not in it: a button cannot hold another button */}
+                  <div className="absolute inset-y-0 right-0.5 my-auto h-11 sm:right-2">
+                    <InfoButton title={offer.label}>{offer.explanation}</InfoButton>
+                  </div>
                 </div>
               ))}
             </div>
