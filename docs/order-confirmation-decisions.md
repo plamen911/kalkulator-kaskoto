@@ -39,3 +39,16 @@ Still to do: the client approves the sentence, since it is a legal text.
 the API, and the hardcoded copies in the ZIP's `MessageModal.jsx` and `Page05.jsx` are not used.
 
 Still to do: check every use of the config value before changing it.
+
+Note: the Go2 calculator's API reads the same setting, so its address changes too.
+
+The ZIP's `order.test` branch in `Page05.jsx` is left out: the backend never sends that flag.
+
+## 4. Delivery address (2026-12-21)
+
+**Decision:** the delivery address field is removed from Page04, the order payload and the cart state.
+
+- Today the backend requires `delivery_address` (`KaskotoOrderRequest`), so it becomes optional
+  first. The current frontend keeps working until the new one is live.
+- The order email hides the delivery address line when it is empty. Older orders keep theirs.
+- The database column already allows empty values, so it stays as it is.
