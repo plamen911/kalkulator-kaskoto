@@ -30,7 +30,7 @@ confirmation, and the art. 325 КЗ declaration, as propcalc-api can.
 - Proposed sentence: „Със заявката потвърждавате договора за възлагане и че сте запознати с
   информацията по чл. 325 КЗ.“
 
-Still to do: the client approves the sentence, since it is a legal text.
+The client approved the sentence (2026-12-21).
 
 ## 3. Office email (2026-12-21)
 
@@ -52,6 +52,7 @@ The ZIP's `order.test` branch in `Page05.jsx` is left out: the backend never sen
   first. The current frontend keeps working until the new one is live.
 - The order email hides the delivery address line when it is empty. Older orders keep theirs.
 - The database column already allows empty values, so it stays as it is.
+- The client confirmed the removal (2026-12-21).
 
 ## 5. Step indicator (2026-12-21)
 
@@ -67,5 +68,4 @@ Each deploy is confirmed separately.
 
 - Orders placed before the change keep the old contract text; only new orders get the new one.
 - The other casco calculator shares the old contract template, so that template is not touched.
-- Waiting for the client: the art. 325 sentence, the ticked boxes in the contract, that policies
-  are no longer delivered to an address, the Go2 email, and the step indicator on all pages.
+- Waiting for the client: the ticked boxes in the contract, the Go2 email, and the step indicator on all pages.
