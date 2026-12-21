@@ -31,3 +31,11 @@ confirmation, and the art. 325 КЗ declaration, as propcalc-api can.
   информацията по чл. 325 КЗ.“
 
 Still to do: the client approves the sentence, since it is a legal text.
+
+## 3. Office email (2026-12-21)
+
+**Decision:** `general@zastrahovaite.com` is set in the Laravel config (`config/daike.php`,
+`our_office_email`), replacing `office@general-bg.com`. The React app keeps reading it from
+the API, and the hardcoded copies in the ZIP's `MessageModal.jsx` and `Page05.jsx` are not used.
+
+Still to do: check every use of the config value before changing it.
