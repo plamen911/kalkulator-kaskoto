@@ -1,18 +1,16 @@
-import { IconChevronRight, IconFileText } from '@tabler/icons-react'
-import { ListGroup, ListGroupItem } from 'reactstrap'
+import { CheckIcon } from './icons'
 
-function DocumentItem ({ children, ...props }) {
-  return (
-    <ListGroupItem action className="casco-document" {...props}>
-      <IconFileText size={19} aria-hidden="true"/>
-      <span>{children}</span>
-      <IconChevronRight size={17} aria-hidden="true"/>
-    </ListGroupItem>
-  )
-}
+const rowClassName = 'flex w-full items-center py-3 sm:py-2 text-left text-primary hover:text-primary-dark transition-colors duration-150 text-sm sm:text-base'
 
-const DocumentLink = ({ document }) => (
-  <DocumentItem tag="a" href={document.href} target="_blank" rel="noopener noreferrer">{document.text}</DocumentItem>
+const Row = ({ as: Tag = 'a', children, ...props }) => (
+  <Tag className={rowClassName} {...props}>
+    <CheckIcon className="text-primary mr-3 flex-shrink-0 h-6 w-6 sm:h-5 sm:w-5"/>
+    <span className="min-w-0 underline [overflow-wrap:anywhere]">{children}</span>
+  </Tag>
+)
+
+export const DocumentLink = ({ document }) => (
+  <Row href={document.href} target="_blank" rel="noopener noreferrer">{document.text}</Row>
 )
 
 // The API's own contract link is the old, blank contract; onOpenContract shows the one the client will get.
@@ -25,20 +23,17 @@ export default ({ initialData, onOpenContract }) => {
   const otherLinks = links.filter(link => !isContract(link) && !isConsumerInfo(link))
 
   return (
-    <section className="casco-order-documents" aria-labelledby="casco-documents-heading">
-      <h5 id="casco-documents-heading">Документи</h5>
-      <ListGroup flush>
+    <section className="mb-4 p-3 sm:p-4 bg-gray-50 rounded-lg border border-gray-200 text-gray-900" aria-label="Документи">
+      <div className="space-y-2">
         {mainLinks.map(link => <DocumentLink key={link.href} document={link}/>)}
-        <DocumentItem tag="button" type="button" onClick={onOpenContract}>
-          Електронен договор за възлагане
-        </DocumentItem>
-      </ListGroup>
+        <Row as="button" type="button" onClick={onOpenContract}>Електронен договор за възлагане</Row>
+      </div>
       {otherLinks.length > 0 && (
-        <details className="casco-other-documents">
-          <summary>Други документи</summary>
-          <ListGroup flush>
+        <details className="mt-2 text-sm">
+          <summary className="min-h-11 cursor-pointer py-3 font-medium text-primary">Други документи</summary>
+          <div className="space-y-2">
             {otherLinks.map(link => <DocumentLink key={link.href} document={link}/>)}
-          </ListGroup>
+          </div>
         </details>
       )}
     </section>

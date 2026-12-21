@@ -1,16 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Tooltip as ReactTooltip } from 'react-tooltip'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCircleInfo, faCheck, faArrowUp } from '@fortawesome/free-solid-svg-icons'
-import { Button, ListGroup, ListGroupItem } from 'reactstrap'
-
-import { cartActions } from '../store/cart'
-import Requester from '../utils/Requester'
-import { formatCurrency } from '../utils/utils'
-import Layout from '../components/layout/Layout'
 import {
-  IconShieldCheck,
   IconUserShield,
   IconCarCrash,
   IconCarSuv,
@@ -19,9 +9,13 @@ import {
   IconCarGarage,
 } from '@tabler/icons-react'
 
-import 'react-tooltip/dist/react-tooltip.css'
-import '../pulse.css'
-import MyClipLoader from '../components/ui/MyClipLoader.jsx'
+import { cartActions } from '../store/cart'
+import Requester from '../utils/Requester'
+import { formatCurrency } from '../utils/utils'
+import { ArrowUp } from '../components/ui/icons'
+import InfoButton from '../components/ui/InfoButton'
+import LoadingSpinner from '../components/ui/LoadingSpinner'
+import { DocumentLink } from '../components/ui/OrderDocuments'
 
 export default () => {
   const cartData = useSelector(state => state.cart.data)
@@ -76,14 +70,12 @@ export default () => {
     {
       type: 'expert_evaluation',
       label: 'По Експертна оценка',
-      tooltipId: 'expert-evaluation',
-      tooltip: 'Застрахователната компания оценява щетите по автомобила и изплаща обезщетение в брой или по банков път. Клиентът сам се договаря и разплаща с избран от него сервиз за ремонт на автомобила.',
+      explanation: 'Застрахователната компания оценява щетите по автомобила и изплаща обезщетение в брой или по банков път. Клиентът сам се договаря и разплаща с избран от него сервиз за ремонт на автомобила.',
     },
     {
       type: 'trusted_service',
-      label: 'C право на Доверен сервиз',
-      tooltipId: 'trusted-service',
-      tooltip: 'Застрахователната компания се разплаща директно с автосервиза, който ремонтира автомобила. В този случай няма риск за клиента обезщетението да не е достатъчно за покриване на щетите.',
+      label: 'С право на Доверен сервиз',
+      explanation: 'Застрахователната компания се разплаща директно с автосервиза, който ремонтира автомобила. В този случай няма риск за клиента обезщетението да не е достатъчно за покриване на щетите.',
     },
   ]
 
@@ -98,193 +90,99 @@ export default () => {
 
   const discountPercents = cartData && cartData.initial_data && +cartData.initial_data.discount_percents
 
-  return (
-    <Layout>
-      {loading ? (
-        <MyClipLoader loading={loading}/>
-      ) : loadFailed ? (
-        <div className="text-center py-5" role="alert">
-          <p className="mb-3">В момента не можем да заредим цените. Моля, опитайте отново след малко.</p>
-          <Button color="primary" className="casco-btn" onClick={fetchData}>Опитай отново</Button>
+  if (loading) return <LoadingSpinner/>
+
+  if (loadFailed) {
+    return (
+      <div className="flex justify-center items-center h-64" role="alert">
+        <div className="bg-red-900/20 border border-red-300/30 rounded-lg p-4 max-w-md text-center">
+          <p>В момента не можем да заредим цените. Моля, опитайте отново след малко.</p>
+          <button type="button" onClick={fetchData} className="px-4 py-2 mt-4 bg-white text-primary rounded-full hover:bg-gray-100 transition-colors">
+            Опитай отново
+          </button>
         </div>
-      ) : (
-        <>
-          <div className="row">
-            <div className="col-12 rounded" style={{backgroundColor: '#8b2131', color: 'white'}}>
-              <div className="mb-1 mt-2 mb-2">
-                <div className="form-group">
-                  <label htmlFor="priceSelect" className="form-label small text-center d-block">
-                    За лек автомобил до 9 места и товарен до 3.5 тона
-                  </label>
-                  <select
-                    id="priceSelect"
-                    className="form-select form-select-lg"
-                    onChange={handleChange}
-                    value={(cartData.selected_price && cartData.selected_price.insurance_amount) || ''}
-                    style={{color: '#212529', backgroundColor: '#fff'}}
-                  >
-                    <option value={null} style={{color: '#212529', backgroundColor: '#fff'}}>Изберете стойност</option>
-                    {cartData && cartData.initial_data && cartData.initial_data.amounts && cartData.initial_data.amounts.map((item, index) => (
-                      <option value={item.insurance_amount} key={index} style={{color: '#212529', backgroundColor: '#fff'}}>
-                        {formatCurrency(item.insurance_amount)}
-                      </option>
-                    ))}
-                  </select>
-                  {!cartData.selected_price ? (
-                    <>
-                      <div className="d-flex align-items-center justify-content-between mt-2">
-                        <FontAwesomeIcon icon={faArrowUp} size="lg" className="ms-3 blink-up"/>
-                        <FontAwesomeIcon icon={faArrowUp} size="lg" className="me-3 blink-up"/>
-                      </div>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-            </div>
+      </div>
+    )
+  }
+
+  const selectedPrice = cartData.selected_price
+
+  return (
+    <div className="space-y-4 sm:space-y-6">
+      <div>
+        <label htmlFor="priceSelect" className="block text-sm sm:text-base font-medium text-white mb-1 sm:mb-2 text-center">
+          За лек автомобил до 9 места и товарен до 3.5 тона
+        </label>
+        <select
+          id="priceSelect"
+          className="block w-full rounded-md shadow-sm text-base text-black touch-manipulation py-3.5 sm:py-2.5 border-gray-300 focus:ring-primary focus:border-primary"
+          onChange={handleChange}
+          value={selectedPrice?.insurance_amount ?? ''}
+        >
+          <option value="">Изберете стойност</option>
+          {cartData.initial_data?.amounts.map(item => (
+            <option value={item.insurance_amount} key={item.insurance_amount}>{formatCurrency(item.insurance_amount)}</option>
+          ))}
+        </select>
+        {!selectedPrice && (
+          <div className="mt-2 flex justify-between px-3">
+            <ArrowUp className="blink-up h-6 w-6"/>
+            <ArrowUp className="blink-up h-6 w-6"/>
           </div>
-          {!cartData.selected_price ? (
-            <div className="mt-4">
-              <div className="text-center">
-                <h4 className="fw-bold" style={{color: '#4b4f54'}}>Пълно Каско</h4>
-                <div className="text-center mb-4">
-                  <h6 className="fw-bold company-color">Под 2 &euro; на ден</h6>
-                  <div className="text-muted small">Изберете няколко стойности и сравнете цените.</div>
+        )}
+      </div>
+
+      {!selectedPrice && (
+        <section className="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm text-center">
+          <h3 className="text-lg font-semibold text-gray-800">Пълно Каско</h3>
+          <p className="font-semibold text-primary">Под 2 &euro; на ден</p>
+          <p className="mt-1 text-sm text-gray-600">Изберете няколко стойности и сравнете цените.</p>
+          <div className="mt-5 grid grid-cols-3 gap-x-2 gap-y-5">
+            {features.map(feature => (
+              <div key={feature.title + feature.subtitle}>
+                <div className="mx-auto mb-2 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <feature.Icon size={36} stroke={1.5}/>
                 </div>
+                <div className="text-sm font-semibold leading-tight text-primary">{feature.title}</div>
+                <div className="text-sm leading-tight text-gray-600">{feature.subtitle}</div>
               </div>
-              <div className="row g-3 text-center">
-                {features.map((feature, index) => (
-                  <div className="col-4" key={index}>
-                    <div
-                      className="rounded-circle d-inline-flex align-items-center justify-content-center company-color mb-2"
-                      style={{width: '52px', height: '52px', backgroundColor: 'rgba(139, 33, 49, 0.08)'}}
-                    >
-                      <feature.Icon size={36} stroke={1.5}/>
-                    </div>
-                    <div className="fw-bold small lh-sm d-flex align-items-end justify-content-center company-color" style={{minHeight: '2.5em'}}>
-                      {feature.title}
-                    </div>
-                    <div className="text-muted small lh-sm">
-                      {feature.subtitle}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          {cartData && cartData.selected_price ? (
-            <div className="row">
-              <div className="col-12">
-                <table className="table mt-3 d-none d-md-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Начин на обезщетяване</th>
-                      <th scope="col">Стандартна цена</th>
-                      <th scope="col">
-                        <h5 className="mb-0">
-                          Цена с {discountPercents}% ОТСТЪПКА
-                        </h5>
-                      </th>
-                      <th scope="col">{` `}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {offers.map(offer => (
-                      <tr key={offer.type}>
-                        <td>
-                          <span className="fw-bolder company-color">{offer.label}</span> {` `}
-                          <span id={offer.tooltipId}>
-                            <FontAwesomeIcon
-                              icon={faCircleInfo}
-                              className="company-color"
-                            />
-                          </span>
-                        </td>
-                        <td>
-                          {formatCurrency(cartData.selected_price[offer.type].standard_price)}
-                        </td>
-                        <td>
-                          <h5 className="mb-0 company-color">
-                            <span className="pulse rounded">
-                              {formatCurrency(cartData.selected_price[offer.type].discount_price)}
-                            </span>
-                          </h5>
-                        </td>
-                        <td>
-                          <Button
-                            color="primary"
-                            onClick={() => chooseOffer(offer.type)}
-                            className="casco-btn"
-                          >
-                            Избери <i className="fas fa-chevron-right"></i>
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <div className="d-md-none mt-3">
-                  {offers.map(offer => (
-                    <div key={offer.type} className="border rounded p-3 mb-3">
-                      <div className="fw-bolder company-color mb-2">
-                        {offer.label} {` `}
-                        <span id={`${offer.tooltipId}-m`}>
-                          <FontAwesomeIcon
-                            icon={faCircleInfo}
-                            className="company-color"
-                          />
-                        </span>
-                      </div>
-                      <div className="mb-1">
-                        Стандартна цена: {formatCurrency(cartData.selected_price[offer.type].standard_price)}
-                      </div>
-                      <div className="mb-3">
-                        {discountPercents}% ОТСТЪПКА: {` `}
-                        <span className="pulse rounded company-color fw-bold">
-                          {formatCurrency(cartData.selected_price[offer.type].discount_price)}
-                        </span>
-                      </div>
-                      <Button
-                        color="primary"
-                        onClick={() => chooseOffer(offer.type)}
-                        className="casco-btn w-100"
-                      >
-                        Избери <i className="fas fa-chevron-right"></i>
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-                <div className="text-muted text-center sm mt-3">
-                  * В посочените цени е включен 2% данък върху застрахователните премии.
-                </div>
-                <ListGroup className="mt-4">
-                  {cartData && cartData.initial_data && cartData.initial_data.documents.map((document, index) => (
-                    <ListGroupItem
-                      action
-                      key={index}
-                    >
-                      <a href={document.href} target="_blank" className="company-color">
-                        <FontAwesomeIcon icon={faCheck}/>
-                        {` `}{document.text}
-                      </a>
-                    </ListGroupItem>
-                  ))}
-                </ListGroup>
-              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {selectedPrice && (
+        <>
+          <section className="bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm">
+            <h3 className="text-base sm:text-lg font-medium text-gray-800 mb-2 sm:mb-3">Изберете начин на обезщетяване</h3>
+            <div className="space-y-2 sm:space-y-3">
               {offers.map(offer => (
-                [offer.tooltipId, `${offer.tooltipId}-m`].map(anchor => (
-                  <ReactTooltip
-                    key={anchor}
-                    style={{width: '300px', color: 'black', backgroundColor: 'whitesmoke'}}
-                    anchorId={anchor}
-                    place="top"
-                    content={offer.tooltip}
-                  />
-                ))
+                <div key={offer.type} className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => chooseOffer(offer.type)}
+                    className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-gray-300 bg-gray-100 p-3 text-left hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:p-4"
+                  >
+                    <span className="font-semibold text-gray-800">{offer.label}</span>
+                    <span className="shrink-0 text-right">
+                      <del className="block whitespace-nowrap text-xs text-gray-600">{formatCurrency(selectedPrice[offer.type].standard_price)}</del>
+                      <span className="block whitespace-nowrap font-semibold text-primary">{formatCurrency(selectedPrice[offer.type].discount_price)}</span>
+                      <span className="block text-xs text-gray-600">с {discountPercents}% отстъпка</span>
+                    </span>
+                  </button>
+                  <InfoButton title={offer.label}>{offer.explanation}</InfoButton>
+                </div>
               ))}
             </div>
-          ) : null}
+            <p className="mt-3 text-sm text-gray-600">* В посочените цени е включен 2% данък върху застрахователните премии.</p>
+          </section>
+          <section className="p-3 sm:p-4 bg-gray-50 rounded-lg border border-gray-200" aria-label="Документи">
+            <div className="space-y-2">
+              {cartData.initial_data.documents.map(document => <DocumentLink key={document.href} document={document}/>)}
+            </div>
+          </section>
         </>
       )}
-    </Layout>
+    </div>
   )
 }

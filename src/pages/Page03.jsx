@@ -1,141 +1,48 @@
 import { useDispatch, useSelector } from 'react-redux'
-import { Button, Col, ListGroup, ListGroupItem, Row } from 'reactstrap'
 
 import { cartActions } from '../store/cart'
-import Layout from '../components/layout/Layout'
-import CascoCard from '../components/layout/CascoCard'
-import StepProgress from '../components/ui/StepProgress'
+import NavButtons from '../components/ui/NavButtons'
+import PageTitle from '../components/ui/PageTitle'
+
+const rows = [
+  ['Регистрационен номер', 'reg_no'],
+  ['Номер на талон', 'cert_no'],
+  ['Марка', 'brand'],
+  ['Модел', 'model'],
+  ['Номер на шаси', 'chassis'],
+  ['Вид МПС', 'vehicle_type'],
+  ['Брой места', 'seats_num'],
+  ['Цвят', 'vehicle_color'],
+  ['Вид боя', 'vehicle_paint_type'],
+  ['Вид регистрация', 'vehicle_reg_type'],
+  ['Предназначение', 'vehicle_usage'],
+  ['Вид гориво', 'vehicle_fuel_type'],
+  ['Кубатура', 'ccm_ton'],
+  ['Мощност (к. с.)', 'engine_power'],
+  ['Общо тегло (кг.)', 'tonage'],
+  ['Дата на първа регистрация', 'first_reg'],
+]
 
 export default () => {
-  const cartData = useSelector(state => state.cart.data)
+  const vehicle = useSelector(state => state.cart.data.vehicle)
   const dispatch = useDispatch()
-
-  const goBack = () => {
-    dispatch(cartActions.update({step: 2}))
-  }
-
-  const goNext = () => {
-    dispatch(cartActions.update({step: 4}))
-  }
+  const goTo = step => dispatch(cartActions.update({ step }))
 
   return (
-    <Layout>
-      <CascoCard>
-        <StepProgress current={3}/>
-        <Row>
-          <Col>
-            <h4>ДАННИ ЗА МПС</h4>
-            <ListGroup>
-              <ListGroupItem>
-                <Row>
-                  <Col>РЕГИСТРАЦИОНЕН НОМЕР</Col>
-                  <Col>{cartData.vehicle.reg_no || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>НОМЕР НА ТАЛОН</Col>
-                  <Col>{cartData.vehicle.cert_no || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>МАРКА</Col>
-                  <Col>{cartData.vehicle.brand || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>МОДЕЛ</Col>
-                  <Col>{cartData.vehicle.model || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>НОМЕР НА ШАСИ</Col>
-                  <Col>{cartData.vehicle.chassis || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>ВИД МПС</Col>
-                  <Col>{cartData.vehicle.vehicle_type || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>БРОЙ МЕСТА</Col>
-                  <Col>{cartData.vehicle.seats_num || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>ЦВЯТ</Col>
-                  <Col>{cartData.vehicle.vehicle_color || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>ВИД БОЯ</Col>
-                  <Col>{cartData.vehicle.vehicle_paint_type || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>ВИД РЕГИСТРАЦИЯ</Col>
-                  <Col>{cartData.vehicle.vehicle_reg_type || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>ПРЕДНАЗНАЧЕНИЕ</Col>
-                  <Col>{cartData.vehicle.vehicle_usage || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>ВИД ГОРИВО</Col>
-                  <Col>{cartData.vehicle.vehicle_fuel_type || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>КУБАТУРА</Col>
-                  <Col>{cartData.vehicle.ccm_ton || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>МОЩНОСТ (К. С.)</Col>
-                  <Col>{cartData.vehicle.engine_power || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>ОБЩО ТЕГЛО (КГ.)</Col>
-                  <Col>{cartData.vehicle.tonage || ''}</Col>
-                </Row>
-              </ListGroupItem>
-              <ListGroupItem>
-                <Row>
-                  <Col>ДАТА НА ПЪРВА РЕГИСТРАЦИЯ</Col>
-                  <Col>{cartData.vehicle.first_reg || ''}</Col>
-                </Row>
-              </ListGroupItem>
-            </ListGroup>
-          </Col>
-        </Row>
-        <div className="row">
-          <div className="col-12 mt-3 d-flex justify-content-between">
-            <Button color="secondary" onClick={goBack}>
-              <i className="fas fa-chevron-left"></i> Назад
-            </Button>
-            <Button color="primary" onClick={goNext}>
-              Продължи <i className="fas fa-chevron-right"></i>
-            </Button>
-          </div>
-        </div>
-      </CascoCard>
-    </Layout>
+    <>
+      <PageTitle>Преглед МПС</PageTitle>
+      <section className="bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm">
+        <h3 className="text-base sm:text-lg font-medium text-gray-800 mb-2 sm:mb-3">Данни за МПС</h3>
+        <dl className="p-3 bg-gray-50 rounded-lg border border-gray-200 space-y-2 sm:space-y-3">
+          {rows.map(([label, field]) => (
+            <div key={field} className="flex flex-col sm:flex-row sm:items-center border-b border-gray-200 py-2 text-gray-800 text-sm sm:text-base">
+              <dt className="pr-2 font-medium mb-0.5 sm:mb-0 sm:w-1/3">{label}:</dt>
+              <dd className="font-semibold sm:w-2/3 break-words">{vehicle[field] || 'Не е посочено'}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <NavButtons onBack={() => goTo(2)} onNext={() => goTo(4)}/>
+    </>
   )
 }

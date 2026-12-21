@@ -50,7 +50,10 @@ export async function mockApi (page, { initial = offers, offersFail = false, veh
   return received
 }
 
-const next = page => page.getByRole('button', { name: /^Продължи/i })
+// The radio inputs are visually hidden, so click their label as a client does.
+export const choose = (page, id) => page.locator('label').filter({ has: page.locator('#' + id) }).click()
+
+export const next = page => page.getByRole('button', { name: /^Продължи/i })
 
 export const fillVehicle = async page => {
   await page.locator('#reg_no').fill('EH1234AB')
@@ -74,7 +77,7 @@ export async function goToStep (page, step) {
   await page.locator('#priceSelect').waitFor()
   if (step === 1) return
   await page.locator('#priceSelect').selectOption('3579.04')
-  await page.getByRole('button', { name: /Избери/ }).nth(1).click()
+  await page.getByRole('button', { name: /^С право на доверен сервиз/i }).click()
   await page.locator('#reg_no').waitFor()
   if (step === 2) return
   await fillVehicle(page)
