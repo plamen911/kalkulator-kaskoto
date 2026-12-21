@@ -1,6 +1,6 @@
 # Каското on Cloudflare, with the look of the home insurance calculator
 
-Design, 2026-12-21. Status: waiting for approval.
+Design, approved 2026-12-21. Plan: `cloudflare-and-look-plan.md`.
 
 ## Goal
 
