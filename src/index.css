@@ -128,3 +128,12 @@
   0%, 100% { opacity: 1; transform: translateY(0); }
   50% { opacity: .2; transform: translateY(-4px); }
 }
+
+/* The open list of a dropdown (components/ui/Select.jsx) */
+.select-list {
+  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, .2), 0 8px 10px 1px rgba(0, 0, 0, .14), 0 3px 14px 2px rgba(0, 0, 0, .12);
+  animation: select-list-in .2s ease-out;
+}
+@keyframes select-list-in {
+  from { opacity: 0; transform: scaleY(.9); }
+}

@@ -53,12 +53,19 @@ export async function mockApi (page, { initial = offers, offersFail = false, veh
 // The radio inputs are visually hidden, so click their label as a client does.
 export const choose = (page, id) => page.locator('label').filter({ has: page.locator('#' + id) }).click()
 
+// The dropdowns are our own (components/ui/Select.jsx), not native ones.
+export const pick = async (page, id, name) => {
+  await page.locator('#' + id).click()
+  await page.getByRole('option', { name }).click()
+}
+export const pickAmount = page => pick(page, 'priceSelect', /3.579,04/)
+
 export const next = page => page.getByRole('button', { name: /^Продължи/i })
 
 export const fillVehicle = async page => {
   await page.locator('#reg_no').fill('EH1234AB')
   await page.locator('#reg_cert_no').fill('123456789')
-  await page.locator('#usage_id').selectOption('1')
+  await pick(page, 'usage_id', 'Лични нужди')
 }
 
 export const fillClient = async page => {
@@ -76,7 +83,7 @@ export async function goToStep (page, step) {
   await page.goto('/')
   await page.locator('#priceSelect').waitFor()
   if (step === 1) return
-  await page.locator('#priceSelect').selectOption('3579.04')
+  await pickAmount(page)
   await page.getByRole('button', { name: /^С право на доверен сервиз/i }).click()
   await page.locator('#reg_no').waitFor()
   if (step === 2) return

@@ -136,10 +136,9 @@ export default () => {
           maxLength="8" placeholder="Рег. номер на МПС"/>
         <Field name="reg_cert_no" label="Номер на талон" value={regCertNo} onChange={setRegCertNo} error={errors.reg_cert_no}
           maxLength="9" inputMode="numeric" placeholder="Номер на талон"/>
-        <Field as="select" name="usage_id" label="Предназначение" value={usageId} onChange={setUsageId} error={errors.usage_id}>
-          <option value="">- Изберете -</option>
-          {Object.entries(vehicleUsages ?? {}).map(([id, name]) => <option value={id} key={id}>{name}</option>)}
-        </Field>
+        <Field name="usage_id" label="Предназначение" value={usageId} onChange={setUsageId} error={errors.usage_id}
+          placeholder="Изберете предназначение"
+          options={Object.entries(vehicleUsages ?? {}).map(([value, label]) => ({ value, label }))}/>
         <YesNoChoice name="wheel_position" label="Десен волан?" value={wheelPosition} onChange={setWheelPosition}/>
         <YesNoChoice name="cabriolet" label="Кабриолет?" value={cabriolet} onChange={setCabriolet}/>
         <YesNoChoice name="taxi_training" label="Такси/учебен?" value={taxiTraining} onChange={setTaxiTraining}/>

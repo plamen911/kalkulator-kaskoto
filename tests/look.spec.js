@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { goToStep, mockApi, offers } from './mock-api'
+import { goToStep, mockApi, offers, pickAmount } from './mock-api'
 
 const sideways = page => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
@@ -35,7 +35,7 @@ test('page 1 shows the header and a retry button when the API is down', async ({
 test('the explanation of an offer opens in a window', async ({ page }) => {
   await mockApi(page)
   await goToStep(page, 1)
-  await page.locator('#priceSelect').selectOption('3579.04')
+  await pickAmount(page)
   await page.getByRole('button', { name: 'Виж подробности за „По експертна оценка“' }).click()
   await expect(page.getByRole('dialog').getByText(/Застрахователната компания оценява щетите/)).toBeVisible()
 })
@@ -51,7 +51,7 @@ for (const step of [1, 4, 5]) {
     } })
     await goToStep(page, step)
     if (step === 1) {
-      await page.locator('#priceSelect').selectOption('3579.04')
+      await pickAmount(page)
       await page.getByText(long).waitFor()
     }
     expect(await sideways(page)).toBeLessThanOrEqual(0)

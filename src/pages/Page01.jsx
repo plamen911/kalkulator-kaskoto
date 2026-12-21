@@ -16,6 +16,7 @@ import { ArrowUp } from '../components/ui/icons'
 import InfoButton from '../components/ui/InfoButton'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import { DocumentLink } from '../components/ui/OrderDocuments'
+import Select from '../components/ui/Select'
 
 export default () => {
   const cartData = useSelector(state => state.cart.data)
@@ -42,15 +43,10 @@ export default () => {
     }
   }, [])
 
-  const handleChange = e => {
-    const found = cartData.initial_data.amounts.filter(a => +a.insurance_amount === +e.target.value)
-
-    let selectedPrice = null;
-    if (typeof found[0] !== 'undefined') {
-      selectedPrice = found[0]
-    }
-
-    dispatch(cartActions.update({selected_price: selectedPrice}))
+  const chooseAmount = amount => {
+    dispatch(cartActions.update({
+      selected_price: cartData.initial_data.amounts.find(item => item.insurance_amount === amount) ?? null,
+    }))
   }
 
   const chooseOffer = insuranceType => {
@@ -110,20 +106,17 @@ export default () => {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div>
-        <label htmlFor="priceSelect" className="block text-sm sm:text-base font-medium text-white mb-1 sm:mb-2 text-center">
+        <label id="priceSelect-label" htmlFor="priceSelect" className="block text-sm sm:text-base font-medium text-white mb-1 sm:mb-2 text-center">
           За лек автомобил до 9 места и товарен до 3.5 тона
         </label>
-        <select
+        <Select
           id="priceSelect"
-          className="block w-full rounded-md shadow-sm text-base text-black touch-manipulation py-3.5 sm:py-2.5 border-gray-300 focus:ring-primary focus:border-primary"
-          onChange={handleChange}
+          labelId="priceSelect-label"
           value={selectedPrice?.insurance_amount ?? ''}
-        >
-          <option value="">Изберете стойност</option>
-          {cartData.initial_data?.amounts.map(item => (
-            <option value={item.insurance_amount} key={item.insurance_amount}>{formatCurrency(item.insurance_amount)}</option>
-          ))}
-        </select>
+          onChange={chooseAmount}
+          placeholder="Изберете стойност"
+          options={(cartData.initial_data?.amounts ?? []).map(({ insurance_amount: value }) => ({ value, label: formatCurrency(value) }))}
+        />
         {!selectedPrice && (
           <div className="mt-2 flex justify-between px-3">
             <ArrowUp className="blink-up h-6 w-6"/>
