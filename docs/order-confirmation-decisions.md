@@ -52,3 +52,10 @@ The ZIP's `order.test` branch in `Page05.jsx` is left out: the backend never sen
   first. The current frontend keeps working until the new one is live.
 - The order email hides the delivery address line when it is empty. Older orders keep theirs.
 - The database column already allows empty values, so it stays as it is.
+
+## 5. Step indicator (2026-12-21)
+
+**Decision:** the ZIP's step indicator is shown on all five pages, as one shared component.
+On phones only the current step's name is shown, so the labels are not cut off.
+
+The client's version has it only on the last screen, so they see this before it goes live.
