@@ -18,3 +18,16 @@ based on commit 3794563. Nothing from it is applied until the open questions are
 
 Still to check: that the PDF library fits the Laravel project, and how its order emails
 handle the contract today.
+
+## 2. Recording what the customer agreed to (2026-12-21)
+
+**Decision:** each order stores three separate times: personal data consent, contract
+confirmation, and the art. 325 КЗ declaration, as propcalc-api can.
+
+- The Laravel orders table gets three new date columns; the order request gets three new fields.
+- The page keeps one checkbox, for personal data. The other two are confirmed by the sentence
+  above the button, which is extended to cover art. 325.
+- Proposed sentence: „Със заявката потвърждавате договора за възлагане и че сте запознати с
+  информацията по чл. 325 КЗ.“
+
+Still to do: the client approves the sentence, since it is a legal text.
