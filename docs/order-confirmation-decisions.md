@@ -59,3 +59,13 @@ The ZIP's `order.test` branch in `Page05.jsx` is left out: the backend never sen
 On phones only the current step's name is shown, so the labels are not cut off.
 
 The client's version has it only on the last screen, so they see this before it goes live.
+
+## Plan (approved 2026-12-21)
+
+1. Laravel backend, 2. React, 3. local test of a full order, 4. go live, backend first.
+Each deploy is confirmed separately.
+
+- Orders placed before the change keep the old contract text; only new orders get the new one.
+- The other casco calculator shares the old contract template, so that template is not touched.
+- Waiting for the client: the art. 325 sentence, the ticked boxes in the contract, that policies
+  are no longer delivered to an address, the Go2 email, and the step indicator on all pages.
