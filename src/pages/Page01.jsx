@@ -18,6 +18,39 @@ import LoadingSpinner from '../components/ui/LoadingSpinner'
 import DocumentLink from '../components/ui/DocumentLink'
 import Select from '../components/ui/Select'
 
+// The button covers the whole card and the eye lies above it, because a button cannot hold another button.
+const OfferCard = ({ offer, price, discountPercents, onChoose }) => {
+  const words = offer.label.split(' ')
+  const lastWord = words.pop()
+
+  return (
+    <div className="relative flex flex-col justify-between gap-1 rounded-lg border border-gray-300 bg-gray-100 p-3 hover:bg-gray-200 min-[360px]:flex-row min-[360px]:items-center min-[360px]:gap-2 sm:p-4">
+      <button
+        type="button"
+        onClick={onChoose}
+        aria-labelledby={`${offer.type}-label ${offer.type}-price`}
+        className="absolute inset-0 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+      />
+      <div className="min-w-0 font-semibold text-gray-800">
+        <span id={`${offer.type}-label`} className="sr-only">{offer.label}</span>
+        <span aria-hidden="true">{words.join(' ')} </span>
+        {/* Keeps the eye on the line of the last word */}
+        <span className="whitespace-nowrap">
+          <span aria-hidden="true">{lastWord}</span>
+          <span className="relative z-10 -my-3 -ml-1 inline-block whitespace-normal align-middle font-normal">
+            <InfoButton title={offer.label}>{offer.explanation}</InfoButton>
+          </span>
+        </span>
+      </div>
+      <div id={`${offer.type}-price`} className="shrink-0 min-[360px]:text-right">
+        <del className="block whitespace-nowrap text-xs text-gray-600">{formatCurrency(price.standard_price)}</del>
+        <span className="block whitespace-nowrap font-semibold text-primary">{formatCurrency(price.discount_price)}</span>
+        <span className="block text-xs text-gray-600">с {discountPercents}% отстъпка</span>
+      </div>
+    </div>
+  )
+}
+
 export default () => {
   const cartData = useSelector(state => state.cart.data)
   const dispatch = useDispatch()
@@ -150,24 +183,8 @@ export default () => {
             <h3 className="text-base sm:text-lg font-medium text-gray-800 mb-2 sm:mb-3">Изберете начин на обезщетяване</h3>
             <div className="space-y-2 sm:space-y-3">
               {offers.map(offer => (
-                <div key={offer.type} className="relative">
-                  <button
-                    type="button"
-                    onClick={() => chooseOffer(offer.type)}
-                    className="flex w-full min-w-0 flex-col justify-between gap-1 rounded-lg min-[360px]:flex-row min-[360px]:items-center min-[360px]:gap-2 border border-gray-300 bg-gray-100 py-3 pl-3 pr-12 text-left hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:py-4 sm:pl-4 sm:pr-16"
-                  >
-                    <span className="font-semibold text-gray-800">{offer.label}</span>
-                    <span className="shrink-0 min-[360px]:text-right">
-                      <del className="block whitespace-nowrap text-xs text-gray-600">{formatCurrency(selectedPrice[offer.type].standard_price)}</del>
-                      <span className="block whitespace-nowrap font-semibold text-primary">{formatCurrency(selectedPrice[offer.type].discount_price)}</span>
-                      <span className="block text-xs text-gray-600">с {discountPercents}% отстъпка</span>
-                    </span>
-                  </button>
-                  {/* Over the card, not in it: a button cannot hold another button */}
-                  <div className="absolute inset-y-0 right-0.5 my-auto h-11 sm:right-2">
-                    <InfoButton title={offer.label}>{offer.explanation}</InfoButton>
-                  </div>
-                </div>
+                <OfferCard key={offer.type} offer={offer} price={selectedPrice[offer.type]} discountPercents={discountPercents}
+                  onChoose={() => chooseOffer(offer.type)}/>
               ))}
             </div>
             <p className="mt-3 text-sm text-gray-600">* В посочените цени е включен 2% данък върху застрахователните премии.</p>

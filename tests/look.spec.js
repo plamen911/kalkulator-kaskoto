@@ -89,21 +89,30 @@ test('the confirmation follows the client\'s design', async ({ page }) => {
 })
 
 for (const width of [320, 360, 1200]) {
-  test(`the eye is inside its full-width offer card at ${width}px`, async ({ page }) => {
+  test(`the eye is right after the name of the offer at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await mockApi(page)
     await goToStep(page, 1)
     await pickAmount(page)
-    const card = page.getByRole('button', { name: /^С право на доверен сервиз/i })
+    const card = page.getByRole('button', { name: /^С право на доверен сервиз.*234,16/i })
     const eye = page.getByRole('button', { name: /Виж подробности за „С право на доверен сервиз“/i })
-    const [cardBox, eyeBox, priceBox, listBox] = await Promise.all(
-      [card, eye, card.locator('del'), card.locator('xpath=../..')].map(locator => locator.boundingBox()))
-    expect(cardBox.width).toBeCloseTo(listBox.width, 0)
-    expect(eyeBox.x + eyeBox.width).toBeLessThanOrEqual(cardBox.x + cardBox.width)
-    expect(eyeBox.x).toBeGreaterThanOrEqual(priceBox.x + priceBox.width)
-    // The eye opens the explanation and does not choose the offer
+    const [cardBox, iconBox, listBox] = await Promise.all(
+      [card, eye.locator('svg'), card.locator('xpath=../..')].map(locator => locator.boundingBox()))
+    expect(listBox.width - cardBox.width).toBeLessThanOrEqual(2) // the border
+    const word = await page.getByText('сервиз', { exact: true }).evaluate(element => {
+      const range = document.createRange()
+      range.selectNodeContents(element.firstChild)
+      return range.getBoundingClientRect().toJSON()
+    })
+    expect(iconBox.x - word.right).toBeGreaterThanOrEqual(4)
+    expect(iconBox.x - word.right).toBeLessThanOrEqual(14)
+    expect(Math.abs(iconBox.y + iconBox.height / 2 - (word.top + word.bottom) / 2)).toBeLessThanOrEqual(3)
+    // The eye opens the explanation and does not choose the offer; the rest of the card chooses it
     await eye.click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await expect(page.getByText('Стъпка 1 от 5')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await card.click({ position: { x: cardBox.width - 20, y: cardBox.height / 2 } })
+    await expect(page.getByText('Стъпка 2 от 5')).toBeVisible()
   })
 }
