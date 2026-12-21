@@ -133,3 +133,9 @@ Every deploy and every change to a live page is confirmed first.
 - A logo with a transparent background (SVG or PNG). Work starts without it.
 - The text for the WordPress page.
 - Still open from before: approval of the art. 325 sentence above the order button.
+
+## Change, 2026-12-21: the client's own design where he made one
+
+The client's ZIP redesigns the end of page 4 (documents, consent, buttons) and the confirmation
+card on page 5. The client has approved that look, so these parts follow it. Everything else,
+the header and the steps included, follows the home insurance calculator.

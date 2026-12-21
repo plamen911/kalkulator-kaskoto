@@ -7,11 +7,11 @@ import Requester from '../utils/Requester.js'
 import Field from '../components/ui/Field'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import MessageModal from '../components/ui/MessageModal'
-import NavButtons from '../components/ui/NavButtons'
 import OrderDocuments from '../components/ui/OrderDocuments'
 import PageTitle from '../components/ui/PageTitle'
 import YesNoChoice from '../components/ui/YesNoChoice'
 
+const action = 'min-h-11 rounded-full px-6 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary'
 const panel = 'rounded-xl bg-white p-4 text-gray-900 sm:p-5'
 
 const CountQuestion = ({ name, label, value, onChange }) => (
@@ -172,10 +172,12 @@ export default () => {
           </div>
         </section>
 
-        <OrderDocuments initialData={cartData.initial_data} onOpenContract={openContract}/>
+        {/* From here to the end of the form: the client's own design */}
+        <section className="pt-2">
+          <h3 className="mb-3 text-2xl font-medium leading-tight">Преглед и потвърждение</h3>
+          <OrderDocuments initialData={cartData.initial_data} onOpenContract={openContract}/>
 
-        <div>
-          <div className="flex items-start px-1 sm:px-0">
+          <div className="mb-3.5 mt-5 flex items-start gap-2.5">
             <input
               type="checkbox"
               id="personal-data-consent"
@@ -188,23 +190,30 @@ export default () => {
               }}
               aria-invalid={Boolean(errors.personalDataConsent)}
               aria-describedby={errors.personalDataConsent ? 'casco-consent-error' : undefined}
-              className="mt-0.5 sm:mt-1 mr-3 h-6 w-6 sm:h-4 sm:w-4 text-primary border-white/50 rounded focus:ring-primary"
+              className="mt-0.5 h-[1.3rem] w-[1.3rem] shrink-0 rounded border-gray-300 text-primary focus:ring-white focus:ring-offset-primary"
             />
-            <label htmlFor="personal-data-consent" className="text-white text-sm sm:text-base leading-tight">
-              Съгласявам се ДЖЕНЕРАЛ БРОКЕР КЛУБ ООД да обработва личните ми данни за застрахователно обслужване.
-            </label>
+            <div>
+              <label htmlFor="personal-data-consent">
+                Съгласявам се ДЖЕНЕРАЛ БРОКЕР КЛУБ ООД да обработва личните ми данни за застрахователно обслужване.
+              </label>
+              {errors.personalDataConsent && (
+                <p id="casco-consent-error" role="alert" className="mt-1 text-sm text-[#f9e8eb]">{errors.personalDataConsent}</p>
+              )}
+            </div>
           </div>
-          {errors.personalDataConsent && (
-            <p id="casco-consent-error" role="alert" className="mt-3 rounded-lg border border-red-300/30 bg-red-900/20 p-3 sm:p-4 text-sm sm:text-base text-red-100">
-              {errors.personalDataConsent}
-            </p>
-          )}
-        </div>
 
-        <p className="text-sm leading-snug text-white">
-          Със заявката потвърждавате договора за възлагане и че сте запознати с информацията по чл. 325 КЗ.
-        </p>
-        <NavButtons onBack={goBack} nextType="submit" nextLabel="Изпрати заявка за полица"/>
+          <p className="mb-4 text-[#f9e8eb]">
+            Със заявката потвърждавате договора за възлагане и че сте запознати с информацията по чл. 325 КЗ.
+          </p>
+          <div className="flex flex-col gap-2.5 sm:flex-row-reverse sm:justify-between">
+            <button type="submit" className={`${action} bg-white font-bold text-primary hover:bg-[#faf3f4]`}>
+              Изпрати заявка за полица
+            </button>
+            <button type="button" onClick={goBack} className={`${action} bg-primary-dark hover:bg-primary-darker`}>
+              Назад
+            </button>
+          </div>
+        </section>
       </form>
       <MessageModal isOpen={contactMessages.length > 0} toggle={() => setContactMessages([])} messages={contactMessages}/>
     </>

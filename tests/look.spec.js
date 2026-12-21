@@ -63,3 +63,27 @@ test('the documents on page 4 have a heading', async ({ page }) => {
   await goToStep(page, 4)
   await expect(page.getByRole('region', { name: 'Документи' }).getByRole('heading', { name: 'Документи', exact: true })).toBeVisible()
 })
+
+// The end of page 4 and the confirmation follow the client's own design (his ZIP), not home insurance.
+test('the end of page 4 follows the client\'s design', async ({ page }) => {
+  await mockApi(page)
+  await goToStep(page, 4)
+  await expect(page.getByRole('heading', { name: 'Преглед и потвърждение' })).toBeVisible()
+  const row = page.getByRole('button', { name: 'Електронен договор за възлагане' })
+  await expect(row.locator('svg')).toHaveCount(2) // the file and the arrow
+  await expect(page.getByRole('button', { name: 'Назад', exact: true }).locator('svg')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Изпрати заявка за полица' }).locator('svg')).toHaveCount(0)
+})
+
+test('the confirmation follows the client\'s design', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 })
+  await mockApi(page)
+  await goToStep(page, 5)
+  const box = locator => locator.boundingBox()
+  const card = await box(page.getByRole('region', { name: 'Заявката е приета' }))
+  const done = await box(page.getByRole('button', { name: 'Готово' }))
+  expect(done.width).toBeGreaterThan(card.width * 0.85)
+  const email = await box(page.locator('a[href^="mailto:"]'))
+  const phone = await box(page.locator('a[href^="tel:"]').first())
+  expect(phone.y).toBeGreaterThanOrEqual(email.y + email.height)
+})

@@ -15,7 +15,7 @@ import { formatCurrency } from '../utils/utils'
 import { ArrowUp } from '../components/ui/icons'
 import InfoButton from '../components/ui/InfoButton'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
-import { DocumentLink } from '../components/ui/OrderDocuments'
+import DocumentLink from '../components/ui/DocumentLink'
 import Select from '../components/ui/Select'
 
 export default () => {

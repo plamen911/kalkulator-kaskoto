@@ -1,15 +1,15 @@
-import { CheckIcon } from './icons'
+import { IconChevronRight, IconFileText } from '@tabler/icons-react'
 
-const rowClassName = 'flex w-full items-center py-3 sm:py-2 text-left text-primary hover:text-primary-dark transition-colors duration-150 text-sm sm:text-base'
-
+// The look of this list is the client's own design, not the home insurance calculator's.
 const Row = ({ as: Tag = 'a', children, ...props }) => (
-  <Tag className={rowClassName} {...props}>
-    <CheckIcon className="text-primary mr-3 flex-shrink-0 h-6 w-6 sm:h-5 sm:w-5"/>
-    <span className="min-w-0 underline [overflow-wrap:anywhere]">{children}</span>
+  <Tag className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-3 py-[.8rem] text-left text-primary hover:text-primary-dark hover:underline focus-visible:underline" {...props}>
+    <IconFileText size={19} aria-hidden="true"/>
+    <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
+    <IconChevronRight size={17} aria-hidden="true"/>
   </Tag>
 )
 
-export const DocumentLink = ({ document }) => (
+const DocumentRow = ({ document }) => (
   <Row href={document.href} target="_blank" rel="noopener noreferrer">{document.text}</Row>
 )
 
@@ -23,17 +23,17 @@ export default ({ initialData, onOpenContract }) => {
   const otherLinks = links.filter(link => !isContract(link) && !isConsumerInfo(link))
 
   return (
-    <section className="mb-4 p-3 sm:p-4 bg-gray-50 rounded-lg border border-gray-200 text-gray-900" aria-labelledby="documents-title">
-      <h3 id="documents-title" className="text-lg font-semibold">Документи</h3>
-      <div className="space-y-2">
-        {mainLinks.map(link => <DocumentLink key={link.href} document={link}/>)}
+    <section className="rounded-xl bg-[#fcfbfb] px-4 pb-2 pt-4 text-[#292328]" aria-labelledby="documents-title">
+      <h4 id="documents-title" className="mb-2 text-xl font-medium leading-tight">Документи</h4>
+      <div className="divide-y divide-gray-300">
+        {mainLinks.map(link => <DocumentRow key={link.href} document={link}/>)}
         <Row as="button" type="button" onClick={onOpenContract}>Електронен договор за възлагане</Row>
       </div>
       {otherLinks.length > 0 && (
-        <details className="mt-2 text-sm">
-          <summary className="min-h-11 cursor-pointer py-3 font-medium text-primary">Други документи</summary>
-          <div className="space-y-2">
-            {otherLinks.map(link => <DocumentLink key={link.href} document={link}/>)}
+        <details className="border-t border-[#ebe0e2] py-[.65rem]">
+          <summary className="cursor-pointer text-primary">Други документи</summary>
+          <div className="divide-y divide-gray-300">
+            {otherLinks.map(link => <DocumentRow key={link.href} document={link}/>)}
           </div>
         </details>
       )}
