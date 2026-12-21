@@ -6,11 +6,11 @@ export const formatCurrency = number => {
   }).format(number)
 }
 
-export const parseErrors = err => {
-  let errors = {}
-
-  Object.entries(err.response.data.errors)
-    .forEach(entry => errors[entry[0]] = entry[1][0])
-
-  return errors
-}
+// The API's validation errors: field => first message. Empty when there are none, as when the
+// server cannot be reached or fails: then the page has to say so itself.
+export const parseErrors = err => (
+  Object.fromEntries(
+    Object.entries(err.response?.data?.errors ?? {})
+      .map(([field, messages]) => [field, [].concat(messages)[0]])
+  )
+)

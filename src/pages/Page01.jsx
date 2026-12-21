@@ -29,18 +29,21 @@ export default () => {
   const dispatch = useDispatch()
 
   const [loading, setLoading] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+
+  const fetchData = async () => {
+    setLoading(true)
+    setLoadFailed(false)
+    try {
+      const data = await Requester.loadInitialData()
+      dispatch(cartActions.update({initial_data: data}))
+    } catch {
+      setLoadFailed(true)
+    }
+    setLoading(false)
+  }
 
   useEffect(() => {
-    async function fetchData () {
-      setLoading(true)
-      const data = await Requester.loadInitialData()
-      setLoading(false)
-
-      if (data) {
-        dispatch(cartActions.update({initial_data: data}))
-      }
-    }
-
     if (!cartData || !cartData.initial_data || cartData.initial_data.amounts.length === 0) {
       fetchData()
     }
@@ -100,6 +103,11 @@ export default () => {
     <Layout>
       {loading ? (
         <MyClipLoader loading={loading}/>
+      ) : loadFailed ? (
+        <div className="text-center py-5" role="alert">
+          <p className="mb-3">В момента не можем да заредим цените. Моля, опитайте отново след малко.</p>
+          <Button color="primary" className="casco-btn" onClick={fetchData}>Опитай отново</Button>
+        </div>
       ) : (
         <>
           <StepProgress current={1}/>

@@ -20,8 +20,12 @@ import CascoCard from '../components/layout/CascoCard.jsx'
 import MyClipLoader from '../components/ui/MyClipLoader.jsx'
 import { parseErrors } from '../utils/utils.js'
 import Requester from '../utils/Requester.js'
+import MessageModal from '../components/ui/MessageModal.jsx'
 import OrderDocuments from '../components/ui/OrderDocuments.jsx'
 import StepProgress from '../components/ui/StepProgress.jsx'
+
+// The fields that show their own error. Any other error goes to the contact window.
+const visibleFields = ['client_names', 'id_number', 'address', 'phone', 'email']
 
 export default () => {
   const cartData = useSelector(state => state.cart.data)
@@ -29,6 +33,7 @@ export default () => {
 
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [contactMessages, setContactMessages] = useState([])
   const [clientNames, setClientNames] = useState(cartData.client_names)
   const [idNumber, setIdNumber] = useState(cartData.id_number)
   const [address, setAddress] = useState(cartData.address)
@@ -105,7 +110,16 @@ export default () => {
 
     } catch (err) {
       setLoading(false)
-      setErrors(parseErrors(err))
+      const apiErrors = parseErrors(err)
+      setErrors(apiErrors)
+
+      if (!visibleFields.some(field => apiErrors[field])) {
+        const messages = Object.values(apiErrors).filter(Boolean)
+        // Without an answer the order may still have been saved, so do not invite a second one.
+        setContactMessages(messages.length ? messages : [
+          'Не получихме потвърждение, че заявката Ви е приета. Моля, свържете се с нас, преди да я изпратите отново.'
+        ])
+      }
     }
   }
 
@@ -457,6 +471,11 @@ export default () => {
           </Form>
         )}
       </CascoCard>
+      <MessageModal
+        isOpen={contactMessages.length > 0}
+        toggle={() => setContactMessages([])}
+        messages={contactMessages}
+      />
     </Layout>
   )
 }
