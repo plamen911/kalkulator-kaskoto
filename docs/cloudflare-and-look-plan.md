@@ -171,7 +171,7 @@ test('an API error for a hidden field opens the help window')
 ### Task 7: The old pages
 
 - [x] **Step 1** (2026-12-21, no difference; repeat right before step 2)**:** Compare the 95 tariff values of `https://daike.eu/api/kaskoto` and `https://api.zastrahovaite.com/api/v1/kaskoto`. Expected: no difference.
-- [ ] **Step 2: [ASK]** A Redirect Rule in Cloudflare for daike.eu (decided 2026-12-21; no Laravel deploy): URI Path is in `/c/kaskoto`, `/c/kaskoto/`, `/public/c/kaskoto` → static `https://kaskoto.zastrahovaite.com/`, 302, preserve query string. Saved as a draft until the client approves the new page. Check: `curl -sI 'https://daike.eu/c/kaskoto?fbclid=x'` gives `302` and a `location` ending in `?fbclid=x`; `/c/kaskoto-assets/index.js` and `/api/kaskoto` still answer 200, because the WordPress page needs the API. Backup: the branch `kaskoto-redirect` in `daike_eu2`.
+- [x] **Step 2** (live since 2026-12-21)**:** A Redirect Rule in Cloudflare for daike.eu (decided 2026-12-21; no Laravel deploy): URI Path is in `/c/kaskoto`, `/c/kaskoto/`, `/public/c/kaskoto` → static `https://kaskoto.zastrahovaite.com/`, 302, preserve query string. Check: `curl -sI 'https://daike.eu/c/kaskoto?fbclid=x'` gives `302` and a `location` ending in `?fbclid=x`; `/c/kaskoto-assets/index.js` and `/api/kaskoto` still answer 200, because the WordPress page needs the API. Backup: the branch `kaskoto-redirect` in `daike_eu2`.
 - [ ] **Step 3: [ASK]** On the WordPress page: the client's text and a button to the calculator instead of `#insurance-kaskoto`. Also stop loading the calculator's JS and CSS there: without that element the script fails.
 - [ ] **Step 4:** After a week: 302 becomes 301, in the same rule.
 
