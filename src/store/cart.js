@@ -18,6 +18,8 @@ const initialState = {
     cabriolet: '2',
     taxi_training: '2',
     vehicle: null,
+    vehicle_expired: false,
+    vehicle_draft: null, // what page 2 held when the client went back to the prices
     // page 4
     client_names: '',
     id_number: '',

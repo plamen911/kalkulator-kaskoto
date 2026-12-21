@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 
 import { cartActions } from '../store/cart'
 import Requester from '../utils/Requester.js'
+import useShowError from '../utils/useShowError.js'
 import { parseErrors } from '../utils/utils.js'
 import Field from '../components/ui/Field'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
@@ -14,20 +15,34 @@ export default () => {
   const cartData = useSelector(state => state.cart.data)
   const dispatch = useDispatch()
 
+  const typed = cartData.vehicle_draft ?? cartData
+
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [form, showError] = useShowError()
   const [contactModal, setContactModal] = useState({ open: false, messages: [] })
-  const [regNo, setRegNo] = useState(cartData.reg_no)
-  const [regCertNo, setRegCertNo] = useState(cartData.reg_cert_no)
-  const [usageId, setUsageId] = useState(cartData.usage_id)
-  const [wheelPosition, setWheelPosition] = useState(cartData.wheel_position)
-  const [cabriolet, setCabriolet] = useState(cartData.cabriolet)
-  const [taxiTraining, setTaxiTraining] = useState(cartData.taxi_training)
+  const [regNo, setRegNo] = useState(typed.reg_no)
+  const [regCertNo, setRegCertNo] = useState(typed.reg_cert_no)
+  const [usageId, setUsageId] = useState(typed.usage_id)
+  const [wheelPosition, setWheelPosition] = useState(typed.wheel_position)
+  const [cabriolet, setCabriolet] = useState(typed.cabriolet)
+  const [taxiTraining, setTaxiTraining] = useState(typed.taxi_training)
 
   const vehicleUsages = cartData && cartData.initial_data && cartData.initial_data.vehicle_usages
 
   const goBack = () => {
-    dispatch(cartActions.update({step: 1}))
+    // Kept apart from the vehicle that was found: the order must not mix the two.
+    dispatch(cartActions.update({
+      step: 1,
+      vehicle_draft: {
+        reg_no: regNo,
+        reg_cert_no: regCertNo,
+        usage_id: usageId,
+        wheel_position: wheelPosition,
+        cabriolet,
+        taxi_training: taxiTraining,
+      },
+    }))
   }
 
   const closeContactModal = () => {
@@ -61,6 +76,7 @@ export default () => {
 
     if (Object.keys(validationErrors).length) {
       setErrors(validationErrors)
+      showError()
       return
     }
 
@@ -85,9 +101,10 @@ export default () => {
       return
     }
 
-    if (regCertNo && regNo === cartData.reg_no && regCertNo === cartData.reg_cert_no) {
+    if (!cartData.vehicle_expired && regCertNo && regNo === cartData.reg_no && regCertNo === cartData.reg_cert_no) {
       dispatch(cartActions.update({
         step: 3,
+        vehicle_draft: null,
         usage_id: usageId,
         wheel_position: wheelPosition,
         cabriolet: cabriolet,
@@ -107,7 +124,9 @@ export default () => {
             wheel_position: wheelPosition,
             cabriolet: cabriolet,
             taxi_training: taxiTraining,
-            vehicle
+            vehicle,
+            vehicle_expired: false,
+            vehicle_draft: null
           }))
         } else {
           setLoading(false)
@@ -131,7 +150,7 @@ export default () => {
 
   return (
     <>
-      <form noValidate onSubmit={event => event.preventDefault()} className="space-y-4 sm:space-y-6">
+      <form ref={form} noValidate onSubmit={event => event.preventDefault()} className="space-y-4 sm:space-y-6">
         <Field name="reg_no" label="Рег. номер на МПС" value={regNo} onChange={setRegNo} error={errors.reg_no}
           maxLength="8" placeholder="Рег. номер на МПС"/>
         <Field name="reg_cert_no" label="Номер на талон" value={regCertNo} onChange={setRegCertNo} error={errors.reg_cert_no}

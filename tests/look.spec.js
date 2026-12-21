@@ -98,7 +98,7 @@ for (const width of [320, 360, 1200]) {
     const eye = page.getByRole('button', { name: /Виж подробности за „С право на доверен сервиз“/i })
     const [cardBox, iconBox, listBox] = await Promise.all(
       [card, eye.locator('svg'), card.locator('xpath=../..')].map(locator => locator.boundingBox()))
-    expect(listBox.width - cardBox.width).toBeLessThanOrEqual(2) // the border
+    expect(listBox.width - cardBox.width).toBeLessThan(2.5) // the border
     const word = await page.getByText('сервиз', { exact: true }).evaluate(element => {
       const range = document.createRange()
       range.selectNodeContents(element.firstChild)

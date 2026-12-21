@@ -20,18 +20,22 @@ export default ({ id, labelId, value, onChange, options, placeholder, error, des
   const open = place !== null
   const selected = options.findIndex(option => String(option.value) === String(value))
 
-  const openList = activeOption => {
+  const findPlace = () => {
     const { left, top, bottom, width } = button.current.getBoundingClientRect()
     const below = window.innerHeight - bottom - GAP - EDGE
     const above = top - GAP - EDGE
     const wanted = Math.min(440, options.length * 46 + 16)
     const upwards = below < wanted && above > below
-    setPlace({
+    return {
       left,
       width,
       maxHeight: Math.min(440, upwards ? above : below),
       ...(upwards ? { bottom: window.innerHeight - top + GAP } : { top: bottom + GAP }),
-    })
+    }
+  }
+  const openList = activeOption => {
+    button.current.focus({ preventScroll: true }) // Safari does not focus a clicked button
+    setPlace(findPlace())
     setActive(activeOption)
   }
   const close = () => setPlace(null)
@@ -48,11 +52,13 @@ export default ({ id, labelId, value, onChange, options, placeholder, error, des
     const scrollbar = window.innerWidth - html.clientWidth
     html.style.overflow = 'hidden'
     body.style.paddingRight = `${scrollbar}px`
-    window.addEventListener('resize', close)
+    // Not close: a phone's keyboard that slides away changes the size too
+    const follow = () => setPlace(findPlace())
+    window.addEventListener('resize', follow)
     return () => {
       html.style.overflow = ''
       body.style.paddingRight = ''
-      window.removeEventListener('resize', close)
+      window.removeEventListener('resize', follow)
     }
   }, [open])
 
@@ -113,6 +119,8 @@ export default ({ id, labelId, value, onChange, options, placeholder, error, des
         aria-describedby={describedBy}
         onClick={() => (open ? close() : openList(selected))}
         onKeyDown={onKeyDown}
+        // Firefox clicks a button when Space is released, which would close the list again
+        onKeyUp={event => event.key === ' ' && event.preventDefault()}
         className={`relative block w-full rounded-md bg-white py-3 pl-3 pr-10 text-left text-base leading-snug text-black/[.87] outline outline-1 -outline-offset-1 touch-manipulation focus:outline-2 focus:-outline-offset-2 ${
           error ? 'outline-red-600 ring-2 ring-red-300' : `outline-black/[.23] hover:outline-black/[.87] focus:outline-[#1976d2] ${open ? '!outline-2 !-outline-offset-2 !outline-[#1976d2]' : ''}`
         }`}

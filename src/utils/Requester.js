@@ -7,7 +7,8 @@ const API_URL = import.meta.env.DEV ? '/api/kaskoto' : 'https://api.zastrahovait
 axios.defaults.headers.post['Content-Type'] = 'application/json'
 
 const loadInitialData = async () => (
-  (await axios.get(API_URL)).data
+  // Without a limit a hanging server leaves the client with the spinner and no retry button.
+  (await axios.get(API_URL, { timeout: 15000 })).data
 )
 
 const getVehicle = async (reg_no, reg_cert_no) => (

@@ -50,7 +50,10 @@ npm run build   # empties dist/ first
 shopt -s nullglob
 js_files=(dist/assets/index-*.js)
 [[ -s dist/index.html && ${#js_files[@]} -eq 1 ]] || die "the build in dist/ is not complete"
-JS="${js_files[0]#dist/}"
+# So that the check at the end recognises this very build.
+sed -i.bak "s|</head>|<meta name=\"commit\" content=\"$COMMIT\"></head>|" dist/index.html
+rm dist/index.html.bak
+grep -qF "$COMMIT" dist/index.html || die "could not mark the build with its commit"
 grep -rqF "$API" dist/assets || die "the build does not use $API"
 ! grep -rqF "daike.eu/api" dist || die "the build still uses the old API on daike.eu"
 echo "    The build uses $API"
@@ -81,7 +84,7 @@ npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch=main \
 step "Checking $SITE"
 for attempt in 1 2 3 4 5 6; do
   page="$(curl -sS --fail --max-time 20 "$SITE/" || true)"
-  if [[ "$page" == *"$JS"* ]]; then
+  if [[ "$page" == *"$COMMIT"* ]]; then
     echo "    It serves this build."
     exit 0
   fi

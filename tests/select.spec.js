@@ -82,6 +82,8 @@ test('the page stays still while a list is open, and scrolls again after', async
   await expect(page.getByRole('listbox')).toHaveCount(1)
   expect(Math.abs(await scrollY() - before)).toBeLessThanOrEqual(3)
   await page.keyboard.press('Escape')
-  await page.mouse.wheel(0, 200)
-  await expect.poll(scrollY).toBeGreaterThan(before)
+  await expect.poll(async () => {
+    await page.mouse.wheel(0, 200)
+    return scrollY()
+  }).toBeGreaterThan(before)
 })

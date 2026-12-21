@@ -9,8 +9,12 @@ export default ({ title, onClose, children }) => {
 
   useEffect(() => {
     const element = dialog.current
+    const opener = document.activeElement
     element.showModal()
-    return () => element.close()
+    return () => {
+      element.close()
+      opener?.focus({ preventScroll: true }) // the browser cannot: the window is already off the page
+    }
   }, [])
 
   return (

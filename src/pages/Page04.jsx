@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { cartActions } from '../store/cart'
 import { parseErrors } from '../utils/utils.js'
 import Requester from '../utils/Requester.js'
+import useShowError from '../utils/useShowError.js'
 import Field from '../components/ui/Field'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import MessageModal from '../components/ui/MessageModal'
@@ -18,7 +19,8 @@ const CountQuestion = ({ name, label, value, onChange }) => (
   <div className="grid gap-2 py-3 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-4">
     <label htmlFor={name} className="text-sm font-medium sm:text-base">{label}</label>
     <div className="relative rounded-md shadow-sm sm:w-40">
-      <input type="number" min="0" id={name} name={name} value={value} onChange={event => onChange(event.target.value)}
+      <input inputMode="numeric" autoComplete="off" id={name} name={name} value={value}
+        onChange={event => onChange(event.target.value.replace(/\D/g, '').slice(0, 2))}
         className="block min-h-11 w-full pr-12 rounded-md border-gray-300 text-base text-black focus:border-primary focus:ring-primary"/>
       <div aria-hidden="true" className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
         <span className="text-gray-700 text-sm sm:text-base font-medium">бр.</span>
@@ -36,6 +38,7 @@ export default () => {
 
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
+  const [form, showError] = useShowError()
   const [contactMessages, setContactMessages] = useState([])
   const [clientNames, setClientNames] = useState(cartData.client_names)
   const [idNumber, setIdNumber] = useState(cartData.id_number)
@@ -72,6 +75,7 @@ export default () => {
 
     if (!personalDataConsent) {
       setErrors({ personalDataConsent: 'Моля, потвърдете съгласието за обработване на личните данни.' })
+      showError()
       return
     }
 
@@ -115,6 +119,9 @@ export default () => {
       setLoading(false)
       const apiErrors = parseErrors(err)
       setErrors(apiErrors)
+      showError()
+      // Page 2 has to look the vehicle up again, although its numbers are the same.
+      if (apiErrors.vehicle_id) dispatch(cartActions.update({ vehicle_expired: true }))
 
       if (!visibleFields.some(field => apiErrors[field])) {
         const messages = Object.values(apiErrors).filter(Boolean)
@@ -139,7 +146,7 @@ export default () => {
   return (
     <>
       <PageTitle>Преглед на заявката</PageTitle>
-      <form onSubmit={goNext} noValidate className="space-y-4">
+      <form ref={form} onSubmit={goNext} noValidate className="space-y-4">
         <section className={panel}>
           <h3 className="text-lg font-semibold mb-3">Данни за клиента</h3>
           <div className="space-y-4">
