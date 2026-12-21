@@ -23,7 +23,8 @@ export default ({ initialData, onOpenContract }) => {
   const otherLinks = links.filter(link => !isContract(link) && !isConsumerInfo(link))
 
   return (
-    <section className="mb-4 p-3 sm:p-4 bg-gray-50 rounded-lg border border-gray-200 text-gray-900" aria-label="Документи">
+    <section className="mb-4 p-3 sm:p-4 bg-gray-50 rounded-lg border border-gray-200 text-gray-900" aria-labelledby="documents-title">
+      <h3 id="documents-title" className="text-lg font-semibold">Документи</h3>
       <div className="space-y-2">
         {mainLinks.map(link => <DocumentLink key={link.href} document={link}/>)}
         <Row as="button" type="button" onClick={onOpenContract}>Електронен договор за възлагане</Row>

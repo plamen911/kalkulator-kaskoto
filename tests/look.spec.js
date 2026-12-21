@@ -57,3 +57,9 @@ for (const step of [1, 4, 5]) {
     expect(await sideways(page)).toBeLessThanOrEqual(0)
   })
 }
+
+test('the documents on page 4 have a heading', async ({ page }) => {
+  await mockApi(page)
+  await goToStep(page, 4)
+  await expect(page.getByRole('region', { name: 'Документи' }).getByRole('heading', { name: 'Документи', exact: true })).toBeVisible()
+})
