@@ -19,8 +19,29 @@ const getVehicle = async (reg_no, reg_cert_no) => (
 const placeOrder = async payload => (
   (await axios.post(API_URL + '/order', payload)).data
 )
+
+// Opens the contract, filled with the client's details, in a new tab. A plain form and not
+// axios: pop-up blockers allow it, and phones show the PDF in their own viewer.
+const openContractPreview = fields => {
+  const form = document.createElement('form')
+  form.method = 'POST'
+  form.action = API_URL + '/contract-preview'
+  form.target = '_blank'
+  Object.entries(fields).forEach(([name, value]) => {
+    const input = document.createElement('input')
+    input.type = 'hidden'
+    input.name = name
+    input.value = value ?? ''
+    form.append(input)
+  })
+  document.body.append(form)
+  form.submit()
+  form.remove()
+}
+
 export default {
   loadInitialData,
   getVehicle,
-  placeOrder
+  placeOrder,
+  openContractPreview
 }

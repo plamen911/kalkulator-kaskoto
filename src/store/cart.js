@@ -24,7 +24,6 @@ const initialState = {
     address: '',
     phone: '',
     email: '',
-    delivery_address: '',
     num_keys: '',
     num_alarm_controls: '',
     has_lost_keys: '0',

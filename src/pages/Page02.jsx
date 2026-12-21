@@ -4,6 +4,7 @@ import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Row } from 'r
 
 import { cartActions } from '../store/cart'
 import Layout from '../components/layout/Layout'
+import StepProgress from '../components/ui/StepProgress'
 import CascoCard from '../components/layout/CascoCard'
 import Requester from '../utils/Requester.js'
 import { parseErrors } from '../utils/utils.js'
@@ -126,6 +127,7 @@ export default () => {
   return (
     <Layout>
       <CascoCard>
+        <StepProgress current={2}/>
         {loading ? (
           <MyClipLoader loading={loading}/>
         ) : (

@@ -4,6 +4,7 @@ import { Button, Col, ListGroup, ListGroupItem, Row } from 'reactstrap'
 import { cartActions } from '../store/cart'
 import Layout from '../components/layout/Layout'
 import CascoCard from '../components/layout/CascoCard'
+import StepProgress from '../components/ui/StepProgress'
 
 export default () => {
   const cartData = useSelector(state => state.cart.data)
@@ -20,6 +21,7 @@ export default () => {
   return (
     <Layout>
       <CascoCard>
+        <StepProgress current={3}/>
         <Row>
           <Col>
             <h4>ДАННИ ЗА МПС</h4>

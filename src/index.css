@@ -79,3 +79,295 @@
 .message-modal-email:hover {
     text-decoration: underline;
 }
+
+.casco-order-documents {
+    margin-top: .9rem;
+    padding: 1rem 1rem .5rem;
+    border-radius: .75rem;
+    background: #fcfbfb;
+    color: #292328;
+}
+
+.casco-document.list-group-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    padding: .8rem 0;
+    background-color: transparent;
+    color: #8b2131;
+    text-align: left;
+}
+
+.casco-document.list-group-item:hover,
+.casco-document.list-group-item:focus-visible {
+    color: #6b1021;
+    text-decoration: underline;
+}
+
+.casco-other-documents {
+    border-top: 1px solid #ebe0e2;
+    padding: .65rem 0;
+}
+
+.casco-other-documents summary {
+    color: #8b2131;
+    cursor: pointer;
+}
+
+.casco-order-consent.form-check {
+    margin: 1.25rem 0 .85rem;
+    padding-left: 1.9rem;
+}
+
+.casco-order-consent .form-check-input {
+    margin-left: -1.9rem;
+    width: 1.3rem;
+    height: 1.3rem;
+}
+
+/* Bootstrap's red for an unticked required box cannot be read on the dark red card. */
+.casco-order-consent .form-check-input.is-invalid ~ .form-check-label { color: white; }
+
+.casco-order-consent .form-check-input.is-invalid {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 .2rem rgba(255, 193, 7, .45);
+}
+
+.casco-order-consent .invalid-feedback,
+.casco-order-confirmation {
+    color: #f9e8eb;
+}
+
+.casco-order-confirmation {
+    margin-bottom: 1rem;
+}
+
+.casco-order-actions {
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+}
+
+.casco-order-actions .btn {
+    border-radius: 2rem;
+    min-height: 2.75rem;
+}
+
+.casco-order-actions .btn.casco-order-send {
+    background-color: white;
+    border-color: white;
+    color: #8b2131;
+    font-weight: 700;
+}
+
+.casco-order-actions .btn.casco-order-back {
+    background-color: #6b1021;
+    border-color: #6b1021;
+    color: white;
+}
+
+.casco-order-actions .btn.casco-order-send:hover,
+.casco-order-actions .btn.casco-order-send:focus-visible {
+    background-color: #faf3f4;
+}
+
+.casco-order-actions .btn.casco-order-back:hover,
+.casco-order-actions .btn.casco-order-back:focus-visible {
+    background-color: #5a0d1c;
+}
+
+@media (min-width: 576px) {
+    .casco-order-actions {
+        flex-direction: row-reverse;
+        justify-content: space-between;
+    }
+
+    .casco-order-actions .btn {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+}
+
+/* Step indicator: dark red on the page itself (Page01), white inside the dark red card. */
+.casco-progress {
+    --step-on: #8b2131;
+    --step-on-text: white;
+    width: 100%;
+    max-width: 36rem;
+    margin: .25rem auto 1.4rem;
+    color: var(--step-on);
+    text-align: center;
+}
+
+.casco-wrapper .casco-progress {
+    --step-on: white;
+    --step-on-text: #8b2131;
+}
+
+.casco-progress p {
+    display: inline-block;
+    margin: 0 auto 1rem;
+    padding: .35rem 1rem;
+    border-radius: 2rem;
+    background: var(--step-on);
+    color: var(--step-on-text);
+}
+
+.casco-progress ol {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.casco-progress li {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.casco-progress li:not(:last-child)::after {
+    position: absolute;
+    top: 1.05rem;
+    left: calc(50% + 1.2rem);
+    width: calc(100% - 2.4rem);
+    height: 2px;
+    background: var(--step-on);
+    opacity: .4;
+    content: "";
+}
+
+.casco-progress-number {
+    display: grid;
+    width: 2.1rem;
+    height: 2.1rem;
+    margin: 0 auto .45rem;
+    place-items: center;
+    border: 1px solid var(--step-on);
+    border-radius: 50%;
+    background: var(--step-on);
+    color: var(--step-on-text);
+}
+
+.casco-progress .is-next .casco-progress-number {
+    background: transparent;
+    color: var(--step-on);
+}
+
+.casco-progress .is-current .casco-progress-number { font-weight: 700; }
+
+/* Phones: only the current step's name, free to be wider than its column. */
+.casco-progress-label {
+    display: none;
+    font-size: .85rem;
+    line-height: 1.2;
+}
+
+.casco-progress .is-current .casco-progress-label {
+    display: block;
+    white-space: nowrap;
+}
+
+/* The last name grows to the left, so it stays inside the card. */
+.casco-progress li.is-current:last-child .casco-progress-label { align-self: flex-end; }
+
+.casco-progress li.is-current {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.casco-progress li.is-current .casco-progress-number { flex-shrink: 0; }
+
+@media (min-width: 768px) {
+    .casco-progress-label,
+    .casco-progress .is-current .casco-progress-label {
+        display: block;
+        white-space: normal;
+    }
+
+    .casco-progress li.is-current:last-child .casco-progress-label { align-self: center; }
+}
+
+.casco-accepted {
+    max-width: 36rem;
+    margin: 0 auto;
+    padding: 1.6rem 1rem 1.45rem;
+    border-radius: 1rem;
+    background: white;
+    color: #374151;
+    text-align: center;
+}
+
+.casco-accepted-mark {
+    display: grid;
+    width: 2.55rem;
+    height: 2.55rem;
+    margin: 0 auto .9rem;
+    place-items: center;
+    border-radius: 50%;
+    background-color: #f3e9eb;
+    color: #8b2131;
+}
+
+.casco-accepted h2 {
+    margin: 0 0 .75rem;
+    color: #8b2131;
+    font-size: clamp(1.45rem, 6vw, 2rem);
+    font-weight: 700;
+}
+
+.casco-accepted h2:focus { outline: none; }
+.casco-accepted p { margin: 0 0 .65rem; }
+.casco-accepted strong { color: #8b2131; }
+.casco-accepted-number strong { display: inline-block; overflow-wrap: anywhere; }
+
+.casco-accepted-contact {
+    margin-top: 1.2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid #e6e6e6;
+}
+
+.casco-accepted-contact img {
+    display: block;
+    width: min(100%, 10rem);
+    height: auto;
+    margin: 0 auto .55rem;
+}
+
+.casco-accepted-contact a {
+    color: #8b2131;
+    text-underline-offset: .15em;
+    overflow-wrap: anywhere;
+}
+
+.casco-accepted-phones {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .35rem .85rem;
+    margin-top: .55rem;
+}
+
+.casco-accepted-phones a { white-space: nowrap; }
+
+.casco-accepted-done {
+    width: 100%;
+    min-height: 2.85rem;
+    margin-top: 1.45rem;
+    padding: .65rem 1rem;
+    border: 0;
+    border-radius: 2rem;
+    background: #8b2131;
+    color: white;
+    font-weight: 600;
+}
+
+.casco-accepted-done:hover { background: #6b1021; }
+.casco-accepted-done:focus-visible { outline: 2px solid #6b1021; outline-offset: 3px; }
+
+@media (min-width: 576px) {
+    .casco-accepted { padding: 2rem; }
+}

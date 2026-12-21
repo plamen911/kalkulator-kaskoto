@@ -20,8 +20,8 @@ import CascoCard from '../components/layout/CascoCard.jsx'
 import MyClipLoader from '../components/ui/MyClipLoader.jsx'
 import { parseErrors } from '../utils/utils.js'
 import Requester from '../utils/Requester.js'
-import { faCheck } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import OrderDocuments from '../components/ui/OrderDocuments.jsx'
+import StepProgress from '../components/ui/StepProgress.jsx'
 
 export default () => {
   const cartData = useSelector(state => state.cart.data)
@@ -34,13 +34,12 @@ export default () => {
   const [address, setAddress] = useState(cartData.address)
   const [phone, setPhone] = useState(cartData.phone)
   const [email, setEmail] = useState(cartData.email)
-  const [deliveryAddress, setDeliveryAddress] = useState(cartData.email)
   const [numKeys, setNumKeys] = useState(cartData.num_keys)
   const [numAlarmControls, setNumAlarmControls] = useState(cartData.num_alarm_controls)
   const [hasLostKeys, setHasLostKeys] = useState(cartData.has_lost_keys)
   const [pastTheft, setPastTheft] = useState(cartData.past_theft)
   const [futurePledge, setFuturePledge] = useState(cartData.future_pledge)
-  const [checkedAgreements, setCheckedAgreements] = useState({})
+  const [personalDataConsent, setPersonalDataConsent] = useState(false)
 
   const goBack = () => {
     dispatch(cartActions.update({
@@ -50,7 +49,6 @@ export default () => {
       address: address,
       phone: phone,
       email: email,
-      delivery_address: deliveryAddress,
       num_keys: numKeys,
       num_alarm_controls: numAlarmControls,
       has_lost_keys: hasLostKeys,
@@ -59,16 +57,13 @@ export default () => {
     }))
   }
 
-  const goNext = async () => {
+  const goNext = async event => {
+    event.preventDefault()
+    if (loading) return
     setErrors({})
 
-    // Agreements check
-    const requiredAgreements = cartData.initial_data.agreements;
-    const missingAgreements = requiredAgreements.filter((a, i) => typeof checkedAgreements[i] === 'undefined');
-
-    if (missingAgreements.length > 0) {
-      setErrors({missingAgreements})
-      dispatch(cartActions.update({checked_agreements: checkedAgreements}))
+    if (!personalDataConsent) {
+      setErrors({ personalDataConsent: 'Моля, потвърдете съгласието за обработване на личните данни.' })
       return
     }
 
@@ -92,12 +87,15 @@ export default () => {
         address: address,
         phone: phone,
         email: email,
-        delivery_address: deliveryAddress,
         num_keys: numKeys,
         num_alarm_controls: numAlarmControls,
         has_lost_keys: hasLostKeys,
         past_theft: +pastTheft,
-        future_pledge: +futurePledge
+        future_pledge: +futurePledge,
+        personal_data_consent: personalDataConsent,
+        // Both are confirmed by the sentence above the submit button.
+        broker_mandate_confirmed: true,
+        broker_info_acknowledged: true
       }
 
       const order = await Requester.placeOrder(payload)
@@ -111,33 +109,22 @@ export default () => {
     }
   }
 
-  const agreementHandler = e => {
-    const idx = +e.target.value
-
-    if (e.target.checked) {
-      setCheckedAgreements(prevState => {
-        return {
-          ...prevState,
-          [idx]: idx
-        }
-      })
-    } else {
-      setCheckedAgreements(prevState => {
-        let modifiedState = {...prevState}
-        delete modifiedState[idx]
-
-        return modifiedState;
-      })
-    }
-  }
+  const openContract = () => Requester.openContractPreview({
+    client_names: clientNames,
+    id_number: idNumber,
+    address,
+    phone,
+    email
+  })
 
   return (
     <Layout>
       <CascoCard>
+        <StepProgress current={4}/>
         {loading ? (
           <MyClipLoader loading={loading}/>
         ) : (
-          <Form>
+          <Form onSubmit={goNext} noValidate>
             <Row>
               <Col md={6}>
                 <FormGroup>
@@ -230,24 +217,6 @@ export default () => {
                   />
                   <FormFeedback>
                     {errors.email}
-                  </FormFeedback>
-                </FormGroup>
-                <FormGroup>
-                  <Label for="delivery_address">
-                    АДРЕС ЗА ДОСТАВКА НА ПОЛИЦАТА
-                  </Label>
-                  <Input
-                    type="text"
-                    id="delivery_address"
-                    name="delivery_address"
-                    onChange={e => setDeliveryAddress(e.target.value)}
-                    value={deliveryAddress}
-                    placeholder="Адрес за доставка"
-                    required={true}
-                    invalid={errors.hasOwnProperty('delivery_address')}
-                  />
-                  <FormFeedback>
-                    {errors.delivery_address}
                   </FormFeedback>
                 </FormGroup>
               </Col>
@@ -451,66 +420,40 @@ export default () => {
                 </ListGroup>
               </Col>
             </Row>
-            <Row>
-              <Col>
-                <ListGroup>
-                  {cartData && cartData.initial_data && cartData.initial_data.agreements.map((item, i) => (
-                    <ListGroupItem key={`list-group-${i}`}>
-                      <div key={`wrap-${i}`} className="d-flex justify-content-start">
-                        <FormGroup
-                          check
-                          inline
-                          key={`form-group-${i}`}
-                        >
-                          <Input
-                            type="checkbox"
-                            key={`agreement-${i}`}
-                            id={`agreement-${i}`}
-                            onChange={agreementHandler}
-                            checked={typeof checkedAgreements[i] !== 'undefined'}
-                            value={i}
-                            invalid={errors.hasOwnProperty('missingAgreements') && typeof errors.missingAgreements[i] !== 'undefined'}
-                          />
-                          <Label key={`label-${i}`} check className="d-none">
-                            Agreement {i}
-                          </Label>
-                          <FormFeedback key={`feedback-${i}`} tooltip>
-                            Трябва да приемете споразумение {i + 1}, за да продължите.
-                          </FormFeedback>
-                        </FormGroup>
-                        <div key={`agreement-wrapper-${i}`}>
-                          <span key={`span-text-${i}`}>{item.text}{` `}</span>
-                          {item.links && item.links.map((link, j) => (
-                            <>
-                              <a
-                                href={link.href}
-                                target="_blank"
-                                key={`doc-${i}-${j}`}
-                                className="company-color"
-                                style={{marginRight: '10px'}}
-                              >
-                                <FontAwesomeIcon icon={faCheck}/>
-                                {` `}{link.text}
-                              </a>
-                            </>
-                          ))}
-                        </div>
-                      </div>
-                    </ListGroupItem>
-                  ))}
-                </ListGroup>
-              </Col>
-            </Row>
-            <FormGroup>
-              <div className="mt-3 d-flex justify-content-between">
-                <Button color="secondary" onClick={goBack}>
-                  <i className="fas fa-chevron-left"></i> Назад
+            <section className="casco-order-review">
+              <h4>Преглед и потвърждение</h4>
+              <OrderDocuments initialData={cartData.initial_data} onOpenContract={openContract}/>
+              <FormGroup check className="casco-order-consent">
+                <Input
+                  type="checkbox"
+                  id="personal-data-consent"
+                  checked={personalDataConsent}
+                  onChange={event => {
+                    setPersonalDataConsent(event.target.checked)
+                    if (event.target.checked) {
+                      setErrors(({ personalDataConsent, ...remaining }) => remaining)
+                    }
+                  }}
+                  invalid={Boolean(errors.personalDataConsent)}
+                  aria-describedby={errors.personalDataConsent ? 'casco-consent-error' : undefined}
+                />
+                <Label for="personal-data-consent" check>
+                  Съгласявам се ДЖЕНЕРАЛ БРОКЕР КЛУБ ООД да обработва личните ми данни за застрахователно обслужване.
+                </Label>
+                <FormFeedback id="casco-consent-error" role="alert">
+                  {errors.personalDataConsent}
+                </FormFeedback>
+              </FormGroup>
+              <p className="casco-order-confirmation">
+                Със заявката потвърждавате договора за възлагане и че сте запознати с информацията по чл. 325 КЗ.
+              </p>
+              <div className="casco-order-actions">
+                <Button color="light" type="submit" className="casco-order-send">
+                  Изпрати заявка за полица
                 </Button>
-                <Button color="primary" onClick={goNext}>
-                  Поръчай <i className="fas fa-chevron-right"></i>
-                </Button>
+                <Button type="button" className="casco-order-back" onClick={goBack}>Назад</Button>
               </div>
-            </FormGroup>
+            </section>
           </Form>
         )}
       </CascoCard>
