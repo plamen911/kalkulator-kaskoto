@@ -16,7 +16,7 @@
 - UI texts are in Bulgarian. The order texts, questions, prices and API payload do not change.
 - Colours: brand `#8b2131`, dark `#6b1021`, darker `#5a0d1c`, title grey `#4b4f54`, page `#f9fafb`.
 - Content is at most 48rem wide. Checked widths: 375, 768 and 1200px, never scrolling sideways.
-- Page 1 has the card heading but no step badge and no step indicator. The count stays 5.
+- All five pages have the card heading, the step badge and the steps.
 - No new runtime dependency.
 - Tests answer the API themselves: they never reach a real API, Лев Инс or the mail.
 - **[ASK]** marks a step that changes something live. Get a yes for that step first.
@@ -103,7 +103,6 @@ for (const step of [1, 2, 3, 4, 5]) for (const width of [375, 768, 1200])
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   })
 test('page 1 shows the header and a retry button when the API is down')   // offersFail: true
-test('page 1 has no step indicator')                                      // .casco-progress count is 0
 ```
 
 - [ ] **Step 2:** Run `npx playwright test look`. Expected: the header tests fail.

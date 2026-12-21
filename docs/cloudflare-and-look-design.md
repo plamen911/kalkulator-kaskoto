@@ -10,7 +10,7 @@ about styles:
 - **Tailwind instead of Bootstrap.** The same config and the class strings copied from `propcalc-client`
   give the same result; imitating them in Bootstrap CSS does not. Bootstrap, reactstrap, Font Awesome and
   react-tooltip go. The order-flow tests are written first, against the old form.
-- **Page 1 is a card with the heading too**, still without the badge and the steps (asked for separately).
+- **Page 1 is a card like the others**, with the heading, the badge and the steps.
   The offers are rows like the packages in home insurance, and the explanations open in the same window.
 - **Included after all:** the „Добави на телефона“ button, with its manifest, and the card that grows
   slightly when pointed at.
@@ -62,7 +62,7 @@ Taken from `propcalc-client`: `src/index.css`, `App.jsx`, `MultiStepForm.jsx`, `
 - **Header:** logo, line and „КАСКОТО / без завишение“, stacked on phones and side by side from
   768px. A new `components/layout/BrandHeader.jsx`, shown by `Layout`.
 - **Page:** light grey background (`#f9fafb`), content up to 48rem wide.
-- **Page 1:** the header, then the dropdown as it is now. No step indicator and no card heading.
+- **Page 1:** the header, the card heading with the steps, then the dropdown.
   The offers table and the features keep their content; „Избери“ becomes a pill in the brand red,
   because it is on a light background.
 - **Pages 2 to 5:** the heading and the step badge on one line, the numbered steps under it. The
@@ -124,7 +124,6 @@ Every deploy and every change to a live page is confirmed first.
 
 ## This changes earlier decisions
 
-- `order-confirmation-decisions.md`, 5: the step indicator is on pages 2 to 5, not on all five.
 - `order-confirmation-decisions.md`, plan: the update goes live with the new API, not first on daike.eu.
 - `calc-api/specs/kaskoto-migration-plan.md`: stage 4.1 becomes this work, and open questions 1 and 3
   are answered.

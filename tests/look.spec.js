@@ -12,9 +12,7 @@ for (const width of [375, 768, 1200]) {
       await expect(page.locator('.brand-header img')).toBeVisible()
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Каското\s*без завишение/i)
       await expect(page.getByRole('heading', { level: 2 })).toHaveText('ЗАСТРАХОВКА КАСКОТО')
-      // The first page has no steps, on purpose
-      await expect(page.getByText(/^Стъпка \d от 5$/)).toHaveCount(step === 1 ? 0 : 1)
-      if (step > 1) await expect(page.getByText(`Стъпка ${step} от 5`)).toBeVisible()
+      await expect(page.getByText(`Стъпка ${step} от 5`)).toBeVisible()
       expect(await sideways(page)).toBeLessThanOrEqual(0)
     })
   }
