@@ -9,7 +9,6 @@ import { cartActions } from '../store/cart'
 import Requester from '../utils/Requester'
 import { formatCurrency } from '../utils/utils'
 import Layout from '../components/layout/Layout'
-import StepProgress from '../components/ui/StepProgress'
 import {
   IconShieldCheck,
   IconUserShield,
@@ -110,7 +109,6 @@ export default () => {
         </div>
       ) : (
         <>
-          <StepProgress current={1}/>
           <div className="row">
             <div className="col-12 rounded" style={{backgroundColor: '#8b2131', color: 'white'}}>
               <div className="mb-1 mt-2 mb-2">

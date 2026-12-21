@@ -190,20 +190,15 @@
     }
 }
 
-/* Step indicator: dark red on the page itself (Page01), white inside the dark red card. */
+/* Step indicator: white, inside the dark red card. The first page has none. */
 .casco-progress {
-    --step-on: #8b2131;
-    --step-on-text: white;
+    --step-on: white;
+    --step-on-text: #8b2131;
     width: 100%;
     max-width: 36rem;
     margin: .25rem auto 1.4rem;
     color: var(--step-on);
     text-align: center;
-}
-
-.casco-wrapper .casco-progress {
-    --step-on: white;
-    --step-on-text: #8b2131;
 }
 
 .casco-progress p {
