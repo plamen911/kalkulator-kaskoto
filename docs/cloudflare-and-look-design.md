@@ -2,6 +2,21 @@
 
 Design, approved 2026-12-21. Plan: `cloudflare-and-look-plan.md`.
 
+## Change, 2026-12-21: the look is 1:1
+
+Plamen asked for the UI to match home insurance 1:1. This replaces what the rest of this document says
+about styles:
+
+- **Tailwind instead of Bootstrap.** The same config and the class strings copied from `propcalc-client`
+  give the same result; imitating them in Bootstrap CSS does not. Bootstrap, reactstrap, Font Awesome and
+  react-tooltip go. The order-flow tests are written first, against the old form.
+- **Page 1 is a card with the heading too**, still without the badge and the steps (asked for separately).
+  The offers are rows like the packages in home insurance, and the explanations open in the same window.
+- **Included after all:** the „Добави на телефона“ button, with its manifest, and the card that grows
+  slightly when pointed at.
+- Material UI is not added: its dialog, arrows and headings are matched with a native `<dialog>`, inline SVG
+  and classes.
+
 ## Goal
 
 Каското and home insurance (`propcalc-client`, https://propcalc-dy7.pages.dev/) look like one

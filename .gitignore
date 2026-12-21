@@ -30,3 +30,10 @@ CLAUDE.md
 .htaccess_bkp_2025-04-06
 # Live files saved by deploy.sh before it replaces them
 deploy-backups
+
+# Playwright
+test-results
+playwright-report
+
+# Plan progress files
+.superpowers

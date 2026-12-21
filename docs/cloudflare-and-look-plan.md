@@ -16,8 +16,8 @@
 - UI texts are in Bulgarian. The order texts, questions, prices and API payload do not change.
 - Colours: brand `#8b2131`, dark `#6b1021`, darker `#5a0d1c`, title grey `#4b4f54`, page `#f9fafb`.
 - Content is at most 48rem wide. Checked widths: 375, 768 and 1200px, never scrolling sideways.
-- Page 1 has no step indicator and no card heading. The count stays 5.
-- No new runtime dependency. No „Добави на телефона“, no card that grows on hover.
+- Page 1 has the card heading but no step badge and no step indicator. The count stays 5.
+- No new runtime dependency.
 - Tests answer the API themselves: they never reach a real API, Лев Инс or the mail.
 - **[ASK]** marks a step that changes something live. Get a yes for that step first.
 
@@ -41,6 +41,11 @@
 | `src/components/ui/YesNoChoice.jsx`, `NavButtons.jsx` | new: used by pages 2, 3 and 4 |
 | `src/components/ui/StepProgress.jsx`, `src/pages/*.jsx`, `src/index.css`, `index.html` | the look |
 | `deploy.sh`, `README.md` | Cloudflare instead of FTP |
+
+> **Change, 2026-12-21:** the look is 1:1 with home insurance, see the top of the design. In Tasks 2 to 4 the
+> styles come from Tailwind classes copied from `propcalc-client/src`, not from Bootstrap CSS. The tests,
+> behaviour, file names and Tasks 5 to 7 stay. `YesNoChoice` matches `QuoteChoices` on red and the
+> „За сградата“ answers on white. Build-time packages added: tailwindcss 3, @tailwindcss/forms, autoprefixer.
 
 ---
 
