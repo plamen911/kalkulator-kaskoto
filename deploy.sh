@@ -18,6 +18,7 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 PROJECT="kaskoto"
 SITE="https://kaskoto.pages.dev"   # the address Cloudflare gave the project
+MAIN="https://daike.eu/kaskoto"    # what clients open; daike-router takes the files from SITE
 API="https://api.zastrahovaite.com/api/v1/kaskoto"
 
 die()  { echo "Error: $*" >&2; exit 1; }
@@ -87,6 +88,12 @@ for attempt in 1 2 3 4 5 6; do
   page="$(curl -sS --fail --max-time 20 "$SITE/" || true)"
   if [[ "$page" == *"$COMMIT"* ]]; then
     echo "    It serves this build."
+    page="$(curl -sS --fail --max-time 20 "$MAIN/" || true)"
+    if [[ "$page" == *"$COMMIT"* ]]; then
+      echo "    So does $MAIN/"
+    else
+      echo "    Warning: $MAIN/ does not serve it yet. Open it in a minute; if it is still old, see daike-router." >&2
+    fi
     exit 0
   fi
   [[ $attempt -eq 6 ]] || sleep 5

@@ -155,3 +155,12 @@ test('the app on the phone opens the calculator\'s own folder', async ({ request
   expect(manifest.id).toBeUndefined()
   for (const icon of manifest.icons) expect(icon.src).not.toMatch(/^\//)
 })
+
+test('Google and Facebook get the main address', async ({ request }) => {
+  const html = await (await request.get('/')).text()
+  expect(html).toContain('<link rel="canonical" href="https://daike.eu/kaskoto/" />')
+  expect(html).toContain('<meta property="og:url" content="https://daike.eu/kaskoto/" />')
+  for (const name of ['property="og:image"', 'name="twitter:image"']) {
+    expect(html).toContain(`<meta ${name} content="https://daike.eu/kaskoto/og-casco.jpg" />`)
+  }
+})
