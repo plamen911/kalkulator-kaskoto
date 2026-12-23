@@ -9,23 +9,29 @@ import Field from '../components/ui/Field'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import MessageModal from '../components/ui/MessageModal'
 import OrderDocuments from '../components/ui/OrderDocuments'
-import PageTitle from '../components/ui/PageTitle'
+import { List } from '../components/ui/icons'
 import YesNoChoice from '../components/ui/YesNoChoice'
 
 const action = 'min-h-11 rounded-full px-6 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary'
-const panel = 'rounded-xl bg-white p-4 text-gray-900 sm:p-5'
 
-const CountQuestion = ({ name, label, value, onChange }) => (
-  <div className="grid gap-2 py-3 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-4">
-    <label htmlFor={name} className="text-sm font-medium sm:text-base">{label}</label>
-    <div className="relative rounded-md shadow-sm sm:w-40">
-      <input inputMode="numeric" autoComplete="off" id={name} name={name} value={value}
+const question = 'grid px-4 py-2 min-[576px]:grid-cols-[2fr_1fr] min-[576px]:gap-6 md:grid-cols-[3fr_1fr]'
+
+const CountQuestion = ({ name, label, placeholder, value, onChange }) => (
+  <div className={question}>
+    <label htmlFor={name}>{label}</label>
+    <div className="flex self-start">
+      <input inputMode="numeric" autoComplete="off" id={name} name={name} value={value} placeholder={placeholder}
         onChange={event => onChange(event.target.value.replace(/\D/g, '').slice(0, 2))}
-        className="block min-h-11 w-full pr-12 rounded-md border-gray-300 text-base text-black focus:border-primary focus:ring-primary"/>
-      <div aria-hidden="true" className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-        <span className="text-gray-700 text-sm sm:text-base font-medium">бр.</span>
-      </div>
+        className="field relative min-w-0 rounded-r-none focus:z-10"/>
+      <span aria-hidden="true" className="-ml-px rounded-r-md border border-[#ced4da] bg-[#e9ecef] px-3 py-1.5">бр.</span>
     </div>
+  </div>
+)
+
+const YesNoQuestion = ({ name, label, ...choice }) => (
+  <div className={question}>
+    <span id={`${name}-label`}>{label}</span>
+    <YesNoChoice name={name} no="0" {...choice}/>
   </div>
 )
 
@@ -145,43 +151,42 @@ export default () => {
 
   return (
     <>
-      <PageTitle>Преглед на заявката</PageTitle>
-      <form ref={form} onSubmit={goNext} noValidate className="space-y-4">
-        <section className={panel}>
-          <h3 className="text-lg font-semibold mb-3">Данни за клиента</h3>
-          <div className="space-y-4">
-            <Field panel name="client_names" label="Имена" value={clientNames} onChange={setClientNames} error={errors.client_names}
-              autoComplete="name" placeholder="Имена по лична карта"/>
-            <Field panel name="id_number" label="ЕГН" value={idNumber} onChange={setIdNumber} error={errors.id_number}
+      <form ref={form} onSubmit={goNext} noValidate>
+        <div className="grid md:grid-cols-2 md:gap-x-6">
+          <div>
+            <Field name="client_names" label="Имена" value={clientNames} onChange={setClientNames} error={errors.client_names}
+              autoComplete="name" placeholder="Имена"/>
+            <Field name="id_number" label="ЕГН" value={idNumber} onChange={setIdNumber} error={errors.id_number}
               inputMode="numeric" placeholder="ЕГН"/>
-            <Field panel name="address" label="Адрес по лична карта" value={address} onChange={setAddress} error={errors.address}
+            <Field name="address" label="Адрес по лична карта" value={address} onChange={setAddress} error={errors.address}
               autoComplete="street-address" placeholder="Адрес"/>
-            <Field panel name="phone" label="Телефон за връзка" value={phone} onChange={setPhone} error={errors.phone}
+          </div>
+          <div>
+            <Field name="phone" label="Телефон за връзка" value={phone} onChange={setPhone} error={errors.phone}
               type="tel" autoComplete="tel" placeholder="Телефон"/>
-            <Field panel name="email" label="E-mail" value={email} onChange={setEmail} error={errors.email}
+            <Field name="email" label="E-mail" value={email} onChange={setEmail} error={errors.email}
               type="email" autoComplete="email" placeholder="E-mail"/>
           </div>
-        </section>
+        </div>
 
-        <section className={panel}>
-          <h3 className="text-lg font-semibold">Допълнителни данни</h3>
-          <div className="mt-1 divide-y divide-gray-200">
-            <CountQuestion name="num_keys" value={numKeys} onChange={setNumKeys}
+        <section className="-mx-3 mb-4 border-b border-[#dee2e6] px-3 pb-4">
+          <h3 className="heading"><List/> Допълнителни данни</h3>
+          <div className="divide-y divide-black/[.125] rounded-md bg-white text-[#212529]">
+            <CountQuestion name="num_keys" value={numKeys} onChange={setNumKeys} placeholder="Бр. ключове"
               label="1. Брой ключове, с които разполагате към момента"/>
-            <CountQuestion name="num_alarm_controls" value={numAlarmControls} onChange={setNumAlarmControls}
+            <CountQuestion name="num_alarm_controls" value={numAlarmControls} onChange={setNumAlarmControls} placeholder="Бр. дистанционни"
               label="2. Брой дистанционни за алармената система, с които разполагате към момента"/>
-            <YesNoChoice panel name="has_lost_keys" no="0" value={hasLostKeys} onChange={setHasLostKeys}
+            <YesNoQuestion name="has_lost_keys" value={hasLostKeys} onChange={setHasLostKeys}
               label="3. Известно ли Ви е да са изгубвани (крадени) ключове и/или дистанционните за алармената с-ма и имобилайзер, и/или свидетелството за регистрация на МПС?"/>
-            <YesNoChoice panel name="past_theft" no="0" value={pastTheft} onChange={setPastTheft}
+            <YesNoQuestion name="past_theft" value={pastTheft} onChange={setPastTheft}
               label="4. Известно ли Ви е МПС да е било противозаконно отнемано или да е имало опити за кражбата му?"/>
-            <YesNoChoice panel name="future_pledge" no="0" value={futurePledge} onChange={setFuturePledge}
+            <YesNoQuestion name="future_pledge" value={futurePledge} onChange={setFuturePledge}
               label="5. Ще бъде ли МПС обект на залог за получаване на кредит/заем?"/>
           </div>
         </section>
 
-        {/* From here to the end of the form: the client's own design */}
-        <section className="pt-2">
-          <h3 className="mb-3 text-2xl font-medium leading-tight">Преглед и потвърждение</h3>
+        <section>
+          <h3 className="heading mb-[.9rem]">Преглед и потвърждение</h3>
           <OrderDocuments initialData={cartData.initial_data} onOpenContract={openContract}/>
 
           <div className="mb-3.5 mt-5 flex items-start gap-2.5">

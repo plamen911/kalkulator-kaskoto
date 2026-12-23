@@ -2,7 +2,6 @@ import { useDispatch, useSelector } from 'react-redux'
 
 import { cartActions } from '../store/cart'
 import NavButtons from '../components/ui/NavButtons'
-import PageTitle from '../components/ui/PageTitle'
 
 const rows = [
   ['Регистрационен номер', 'reg_no'],
@@ -30,18 +29,15 @@ export default () => {
 
   return (
     <>
-      <PageTitle>Преглед МПС</PageTitle>
-      <section className="bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm">
-        <h3 className="text-base sm:text-lg font-medium text-gray-800 mb-2 sm:mb-3">Данни за МПС</h3>
-        <dl className="p-3 bg-gray-50 rounded-lg border border-gray-200 space-y-2 sm:space-y-3">
-          {rows.map(([label, field]) => (
-            <div key={field} className="flex flex-col sm:flex-row sm:items-center border-b border-gray-200 py-2 text-gray-800 text-sm sm:text-base">
-              <dt className="pr-2 font-medium mb-0.5 sm:mb-0 sm:w-1/3">{label}:</dt>
-              <dd className="font-semibold sm:w-2/3 break-words">{vehicle[field] || 'Не е посочено'}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <h2 className="heading uppercase">Данни за МПС</h2>
+      <dl className="divide-y divide-black/[.125] rounded-md bg-white text-[#212529]">
+        {rows.map(([label, field]) => (
+          <div key={field} className="grid grid-cols-2 gap-3 px-4 py-2 min-[360px]:grid-cols-[minmax(0,1fr)_minmax(min-content,1fr)] sm:gap-6">
+            <dt className="min-w-0 uppercase">{label}</dt>
+            <dd className="min-w-0 break-words">{vehicle[field] || ''}</dd>
+          </div>
+        ))}
+      </dl>
       <NavButtons onBack={() => goTo(2)} onNext={() => goTo(4)}/>
     </>
   )

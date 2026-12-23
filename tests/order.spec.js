@@ -96,5 +96,5 @@ test('after the order „Готово“ starts again', async ({ page }) => {
   await mockApi(page)
   await goToStep(page, 5)
   await page.getByRole('button', { name: 'Готово' }).click()
-  await expect(page.locator('#priceSelect')).toHaveText('Изберете стойност')
+  await expect(page.locator('#priceSelect')).toHaveValue('')
 })

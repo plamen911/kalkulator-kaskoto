@@ -6,8 +6,6 @@
 @layer base {
   html {
     font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
 }
 
@@ -16,15 +14,6 @@
   .pulse {
     animation: pulse-animation 2s infinite;
     border-radius: 0.5rem;
-  }
-
-  .pulse-primary {
-    animation: pulse-primary-animation 1s infinite;
-    border-radius: 0.5rem;
-  }
-
-  .blink-text {
-    animation: blink-animation 1s ease-in-out infinite alternate;
   }
 
   @keyframes pulse-animation {
@@ -36,22 +25,21 @@
     }
   }
 
-  @keyframes pulse-primary-animation {
-    0% {
-      box-shadow: 0 0 0 0 rgba(139, 33, 49, 0.4);
-    }
-    100% {
-      box-shadow: 0 0 0 20px rgba(139, 33, 49, 0);
-    }
+  /* The headings and fields of the client's design (Bootstrap 5.2) */
+  .heading { margin-bottom: .5rem; font-size: min(calc(1.275rem + .3vw), 1.5rem); font-weight: 500; line-height: 1.2; }
+  .field {
+    @apply block w-full rounded-md border border-[#ced4da] bg-white px-3 py-1.5 text-base text-[#212529] touch-manipulation;
+    @apply focus:border-[#86b7fe] focus:ring-4 focus:ring-[#0d6efd]/25;
   }
-
-  @keyframes blink-animation {
-    0% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0.3;
-    }
+  .field::placeholder { color: #6c757d; }
+  .field-select {
+    padding-right: 2.25rem;
+    background: #fff url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") no-repeat right .75rem center / 16px 12px;
+  }
+  .field[aria-invalid="true"] { border-color: #dc3545; }
+  .field[aria-invalid="true"]:not(.field-select) {
+    padding-right: calc(1.5em + .75rem);
+    background: #fff url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e") no-repeat right calc(.375em + .1875rem) center / calc(.75em + .375rem) calc(.75em + .375rem);
   }
 }
 
@@ -127,13 +115,4 @@
 @keyframes blink-up-animation {
   0%, 100% { opacity: 1; transform: translateY(0); }
   50% { opacity: .2; transform: translateY(-4px); }
-}
-
-/* The open list of a dropdown (components/ui/Select.jsx) */
-.select-list {
-  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, .2), 0 8px 10px 1px rgba(0, 0, 0, .14), 0 3px 14px 2px rgba(0, 0, 0, .12);
-  animation: select-list-in .2s ease-out;
-}
-@keyframes select-list-in {
-  from { opacity: 0; transform: scaleY(.9); }
 }

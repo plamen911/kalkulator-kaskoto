@@ -1,31 +1,25 @@
-import { CheckIcon } from './icons'
+import { IconCheck } from '@tabler/icons-react'
 
-export const steps = ['Оферта', 'Данни за МПС', 'Преглед МПС', 'Преглед заявка', 'Потвърждение']
+export const steps = ['Оферта', 'Данни за МПС', 'Преглед МПС', 'Преглед на заявката', 'Потвърждение']
 
-// `current` is the wizard step, 1-5 (state.cart.data.step).
-export default ({ current }) => (
-  <div className="p-4 sm:p-6 md:p-8 bg-primary/90 border-b border-primary/30">
-    <ol aria-label="Стъпки на заявката" className="flex items-center">
+// The client's design shows the steps only on the last page, so all but the last one are done.
+export default () => (
+  <div className="mx-auto mb-[1.65rem] max-w-xl text-center">
+    <p className="mb-[1.6rem] inline-block rounded-full bg-white px-4 py-2 text-primary">
+      Стъпка {steps.length} от {steps.length}
+    </p>
+    <ol aria-label="Стъпки на заявката" className="flex">
       {steps.map((label, index) => {
-        const number = index + 1
+        const last = index === steps.length - 1
         return (
-          <li key={label} className="flex flex-col items-center w-1/5" aria-current={number === current ? 'step' : undefined}>
-            <div className="relative flex items-center">
-              <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center ${number <= current ? 'bg-white text-primary' : 'bg-white/30 text-white'}`}>
-                {number < current
-                  ? <CheckIcon className="w-4 h-4 sm:w-6 sm:h-6"/>
-                  : <span className="text-sm sm:text-base font-medium">{number}</span>}
-              </div>
-              {number < steps.length && (
-                <div
-                  className={`absolute top-4 sm:top-5 h-0.5 left-8 right-0 sm:left-10 sm:right-0 ${number < current ? 'bg-primary' : 'bg-white/30'}`}
-                  style={{ width: 'calc(100% - 8px)' }}
-                />
-              )}
-            </div>
-            <span className="mt-2 sm:mt-3 text-xs sm:text-sm font-medium text-white text-center max-w-[60px] sm:max-w-none truncate">
-              {label}
+          <li key={label} aria-current={last ? 'step' : undefined} className="relative min-w-0 flex-1">
+            <span aria-hidden="true" className="mx-auto mb-[.45rem] grid h-[2.1rem] w-[2.1rem] place-items-center rounded-full bg-white text-primary">
+              {last ? index + 1 : <IconCheck size={17}/>}
             </span>
+            {!last && (
+              <span className="absolute left-[calc(50%+1.2rem)] top-[1.05rem] h-0.5 w-[calc(100%-2.4rem)] bg-[#ffffff65]"/>
+            )}
+            <span className="block truncate px-[.1rem] text-[.79rem] leading-normal min-[576px]:text-[.9rem]">{label}</span>
           </li>
         )
       })}

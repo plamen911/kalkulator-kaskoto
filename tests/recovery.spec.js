@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { choose, fillClient, goToStep, mockApi, next, pickAmount, sendOrder } from './mock-api'
+import { choose, chooseTrustedService, fillClient, goToStep, mockApi, next, pickAmount, sendOrder } from './mock-api'
 
 const phone = { width: 375, height: 667 }
 const refused = errors => ({ order: { status: 422, body: { errors } } })
@@ -43,10 +43,10 @@ test('page 2 keeps what was typed when the client goes back to the prices', asyn
   await page.locator('#reg_no').fill('CB9999AA')
   await choose(page, 'cabriolet-yes')
   await page.getByRole('button', { name: /^Назад/i }).click()
-  await page.getByRole('button', { name: /^С право на доверен сервиз/i }).click()
+  await chooseTrustedService(page)
   await expect(page.locator('#reg_no')).toHaveValue('CB9999AA')
   await expect(page.locator('#reg_cert_no')).toHaveValue('123456789')
-  await expect(page.locator('#usage_id')).toHaveText('Лични нужди')
+  await expect(page.locator('#usage_id')).toHaveValue('1')
   await expect(page.locator('#cabriolet-yes')).toBeChecked()
   // The new number is looked up: the old vehicle must not stay in the order
   await choose(page, 'cabriolet-no')
@@ -81,28 +81,6 @@ test('the number of keys is a whole number', async ({ page }) => {
   await sendOrder(page)
   await page.getByText('Заявката е приета').waitFor()
   expect(api.orders[0].num_keys).toBe('2')
-})
-
-test('an open dropdown stays open when the phone keyboard closes, next to its field', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 500 })
-  await mockApi(page)
-  await goToStep(page, 1)
-  await page.locator('#priceSelect').click()
-  await page.setViewportSize({ width: 375, height: 800 })
-  await expect(page.getByRole('listbox')).toBeVisible()
-  await expect.poll(async () => {
-    const [field, list] = [await page.locator('#priceSelect').boundingBox(), await page.getByRole('listbox').boundingBox()]
-    return Math.min(Math.abs(list.y - field.y - field.height), Math.abs(field.y - list.y - list.height))
-  }).toBeLessThanOrEqual(4)
-})
-
-test('the keyboard works in a dropdown opened with the mouse', async ({ page }) => {
-  await mockApi(page)
-  await goToStep(page, 1)
-  await page.locator('#priceSelect').click()
-  await expect(page.locator('#priceSelect')).toBeFocused() // Safari does not focus a clicked button
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('listbox')).toHaveCount(0)
 })
 
 test('a closed window gives the focus back', async ({ page }) => {

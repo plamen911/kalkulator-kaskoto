@@ -1,18 +1,19 @@
 import { expect, test } from '@playwright/test'
-import { goToStep, mockApi, offers, pickAmount } from './mock-api'
+import { goToStep, mockApi, next, offer, offers, pickAmount } from './mock-api'
 
 const sideways = page => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
 for (const width of [375, 768, 1200]) {
   for (const step of [1, 2, 3, 4, 5]) {
-    test(`page ${step} at ${width}px has the header and the heading, and fits the screen`, async ({ page }) => {
+    test(`page ${step} at ${width}px has the header, the steps only at the end, and fits the screen`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await mockApi(page)
       await goToStep(page, step)
       await expect(page.locator('.brand-header img')).toBeVisible()
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Каското\s*без завишение/i)
-      await expect(page.getByRole('heading', { level: 2 })).toHaveText('ЗАСТРАХОВКА КАСКОТО')
-      await expect(page.getByText(`Стъпка ${step} от 5`)).toBeVisible()
+      await expect(page.getByText('ЗАСТРАХОВКА КАСКОТО')).toHaveCount(0)
+      await expect(page.getByText('Стъпка 5 от 5')).toHaveCount(step === 5 ? 1 : 0)
+      await expect(page.getByRole('list', { name: 'Стъпки на заявката' })).toHaveCount(step === 5 ? 1 : 0)
       expect(await sideways(page)).toBeLessThanOrEqual(0)
     })
   }
@@ -22,7 +23,6 @@ test('the styles are loaded', async ({ page }) => {
   await mockApi(page)
   await goToStep(page, 2)
   await expect(page.locator('.bg-primary').first()).toHaveCSS('background-color', 'rgb(139, 33, 49)')
-  await expect(page.locator('.bg-gray-50').first()).toHaveCSS('background-color', 'rgb(249, 250, 251)')
 })
 
 test('page 1 shows the header and a retry button when the API is down', async ({ page }) => {
@@ -88,31 +88,61 @@ test('the confirmation follows the client\'s design', async ({ page }) => {
   expect(phone.y).toBeGreaterThanOrEqual(email.y + email.height)
 })
 
-for (const width of [320, 360, 1200]) {
-  test(`the eye is right after the name of the offer at ${width}px`, async ({ page }) => {
+for (const width of [320, 375, 768, 1200]) {
+  test(`page 1 compares the offers and each has its own button at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await mockApi(page)
     await goToStep(page, 1)
     await pickAmount(page)
-    const card = page.getByRole('button', { name: /^С право на доверен сервиз.*234,16/i })
-    const eye = page.getByRole('button', { name: /Виж подробности за „С право на доверен сервиз“/i })
-    const [cardBox, iconBox, listBox] = await Promise.all(
-      [card, eye.locator('svg'), card.locator('xpath=../..')].map(locator => locator.boundingBox()))
-    expect(listBox.width - cardBox.width).toBeLessThan(2.5) // the border
-    const word = await page.getByText('сервиз', { exact: true }).evaluate(element => {
-      const range = document.createRange()
-      range.selectNodeContents(element.firstChild)
-      return range.getBoundingClientRect().toJSON()
-    })
-    expect(iconBox.x - word.right).toBeGreaterThanOrEqual(4)
-    expect(iconBox.x - word.right).toBeLessThanOrEqual(14)
-    expect(Math.abs(iconBox.y + iconBox.height / 2 - (word.top + word.bottom) / 2)).toBeLessThanOrEqual(3)
-    // The eye opens the explanation and does not choose the offer; the rest of the card chooses it
-    await eye.click()
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await expect(page.getByText('Стъпка 1 от 5')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await card.click({ position: { x: cardBox.width - 20, y: cardBox.height / 2 } })
-    await expect(page.getByText('Стъпка 2 от 5')).toBeVisible()
+    await expect(page.getByRole('table')).toHaveCount(width >= 768 ? 1 : 0)
+    await expect(page.getByRole('button', { name: /^Избери/ })).toHaveCount(2)
+    if (width >= 768) {
+      const [table, field] = await Promise.all([page.getByRole('table'), page.locator('#priceSelect')].map(item => item.boundingBox()))
+      expect(table.x + table.width).toBeLessThanOrEqual(field.x + field.width + 1)
+    }
+    await expect(page.getByText(/234,16/).filter({ visible: true })).toHaveCount(1)
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await offer(page, 'По Експертна оценка').click()
+    await expect(page.locator('#reg_no')).toBeVisible()
   })
 }
+
+test('the vehicle questions have visible radio buttons', async ({ page }) => {
+  await mockApi(page)
+  await goToStep(page, 2)
+  const radio = await page.getByRole('radiogroup', { name: 'Кабриолет?' }).getByRole('radio', { name: 'Не' }).boundingBox()
+  expect(radio.width).toBeGreaterThanOrEqual(15)
+})
+
+test('the chassis number stays on one line on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 })
+  await mockApi(page)
+  await goToStep(page, 3)
+  const lines = await page.getByText('TMBAB000000000001').evaluate(element => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    return range.getClientRects().length
+  })
+  expect(lines).toBe(1)
+})
+
+test('page 4 has two columns of fields on a computer and one on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 })
+  await mockApi(page)
+  await goToStep(page, 4)
+  const tops = async () => Promise.all(['#client_names', '#phone'].map(async id => (await page.locator(id).boundingBox()).y))
+  let [names, phone] = await tops()
+  expect(phone).toBe(names)
+  await page.setViewportSize({ width: 375, height: 900 })
+  ;[names, phone] = await tops()
+  expect(phone).toBeGreaterThan(names)
+})
+
+test('a new page gets the focus and says which step it is', async ({ page }) => {
+  await mockApi(page)
+  await goToStep(page, 2)
+  await expect(page.getByRole('group', { name: 'Стъпка 2 от 5: Данни за МПС' })).toBeFocused()
+  await page.getByRole('button', { name: /^Назад/ }).click()
+  await expect(page.getByRole('group', { name: 'Стъпка 1 от 5: Оферта' })).toBeFocused()
+  await expect(next(page)).toHaveCount(0)
+})

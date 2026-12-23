@@ -12,44 +12,31 @@ import {
 import { cartActions } from '../store/cart'
 import Requester from '../utils/Requester'
 import { formatCurrency } from '../utils/utils'
-import { ArrowUp } from '../components/ui/icons'
+import { ArrowUp, Check, ChevronRight } from '../components/ui/icons'
 import InfoButton from '../components/ui/InfoButton'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
-import DocumentLink from '../components/ui/DocumentLink'
-import Select from '../components/ui/Select'
 
-// The button covers the whole card and the eye lies above it, because a button cannot hold another button.
-const OfferCard = ({ offer, price, discountPercents, onChoose }) => {
+const OfferName = ({ offer }) => {
   const words = offer.label.split(' ')
   const lastWord = words.pop()
 
   return (
-    <div className="relative flex flex-col justify-between gap-1 rounded-lg border border-gray-300 bg-gray-100 p-3 hover:bg-gray-200 min-[360px]:flex-row min-[360px]:items-center min-[360px]:gap-2 sm:p-4">
-      <button
-        type="button"
-        onClick={onChoose}
-        aria-labelledby={`${offer.type}-label ${offer.type}-price`}
-        className="absolute inset-0 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-      />
-      <div className="min-w-0 font-semibold text-gray-800">
-        <span id={`${offer.type}-label`} className="sr-only">{offer.label}</span>
-        <span aria-hidden="true">{words.join(' ')} </span>
-        {/* Keeps the eye on the line of the last word */}
-        <span className="whitespace-nowrap">
-          <span aria-hidden="true">{lastWord}</span>
-          <span className="relative z-10 -my-3 -ml-1 inline-block whitespace-normal align-middle font-normal">
-            <InfoButton title={offer.label}>{offer.explanation}</InfoButton>
-          </span>
-        </span>
-      </div>
-      <div id={`${offer.type}-price`} className="shrink-0 min-[360px]:text-right">
-        <del className="block whitespace-nowrap text-xs text-gray-600">{formatCurrency(price.standard_price)}</del>
-        <span className="block whitespace-nowrap font-semibold text-primary">{formatCurrency(price.discount_price)}</span>
-        <span className="block text-xs text-gray-600">с {discountPercents}% отстъпка</span>
-      </div>
-    </div>
+    <span className="font-bold text-primary">
+      {words.join(' ')} {/* Keeps the icon on the line of the last word */}
+      <span className="whitespace-nowrap">
+        {lastWord}
+        <span className="whitespace-normal font-normal"><InfoButton title={offer.label}>{offer.explanation}</InfoButton></span>
+      </span>
+    </span>
   )
 }
+
+const ChooseButton = ({ offer, onChoose, className = '' }) => (
+  <button type="button" onClick={onChoose} aria-label={`Избери „${offer.label}“`}
+    className={`whitespace-nowrap rounded-md border border-[whitesmoke] bg-primary px-3 py-1.5 text-white hover:bg-black focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/50 ${className}`}>
+    Избери <ChevronRight/>
+  </button>
+)
 
 export default () => {
   const cartData = useSelector(state => state.cart.data)
@@ -78,7 +65,7 @@ export default () => {
 
   const chooseAmount = amount => {
     dispatch(cartActions.update({
-      selected_price: cartData.initial_data.amounts.find(item => item.insurance_amount === amount) ?? null,
+      selected_price: cartData.initial_data.amounts.find(item => String(item.insurance_amount) === amount) ?? null,
     }))
   }
 
@@ -119,17 +106,15 @@ export default () => {
 
   const discountPercents = cartData && cartData.initial_data && +cartData.initial_data.discount_percents
 
-  if (loading) return <LoadingSpinner/>
+  if (loading) return <LoadingSpinner className="text-primary"/>
 
   if (loadFailed) {
     return (
-      <div className="flex justify-center items-center h-64" role="alert">
-        <div className="bg-red-900/20 border border-red-300/30 rounded-lg p-4 max-w-md text-center">
-          <p>В момента не можем да заредим цените. Моля, опитайте отново след малко.</p>
-          <button type="button" onClick={fetchData} className="px-4 py-2 mt-4 bg-white text-primary rounded-full hover:bg-gray-100 transition-colors">
-            Опитай отново
-          </button>
-        </div>
+      <div className="py-12 text-center" role="alert">
+        <p>В момента не можем да заредим цените. Моля, опитайте отново след малко.</p>
+        <button type="button" onClick={fetchData} className="mt-4 rounded-md bg-primary px-3 py-1.5 text-white hover:bg-black">
+          Опитай отново
+        </button>
       </div>
     )
   }
@@ -137,40 +122,39 @@ export default () => {
   const selectedPrice = cartData.selected_price
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <div>
-        <label id="priceSelect-label" htmlFor="priceSelect" className="block text-sm sm:text-base font-medium text-white mb-1 sm:mb-2 text-center">
+    <>
+      <div className="rounded-md bg-primary px-3 py-2 text-white">
+        <label htmlFor="priceSelect" className="mb-2 block text-center text-sm">
           За лек автомобил до 9 места и товарен до 3.5 тона
         </label>
-        <Select
-          id="priceSelect"
-          labelId="priceSelect-label"
-          value={selectedPrice?.insurance_amount ?? ''}
-          onChange={chooseAmount}
-          placeholder="Изберете стойност"
-          options={(cartData.initial_data?.amounts ?? []).map(({ insurance_amount: value }) => ({ value, label: formatCurrency(value) }))}
-        />
+        <select id="priceSelect" value={selectedPrice?.insurance_amount ?? ''} onChange={event => chooseAmount(event.target.value)}
+          className="field field-select rounded-lg py-2 pl-4 text-xl leading-normal">
+          <option value="">Изберете стойност</option>
+          {(cartData.initial_data?.amounts ?? []).map(({ insurance_amount: amount }) => (
+            <option key={amount} value={amount}>{formatCurrency(amount)}</option>
+          ))}
+        </select>
         {!selectedPrice && (
-          <div className="mt-2 flex justify-between px-3">
-            <ArrowUp className="blink-up h-6 w-6"/>
-            <ArrowUp className="blink-up h-6 w-6"/>
+          <div className="mt-2 flex justify-between px-4 text-xl leading-none">
+            <ArrowUp className="blink-up"/>
+            <ArrowUp className="blink-up"/>
           </div>
         )}
       </div>
 
       {!selectedPrice && (
-        <section className="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm text-center">
-          <h3 className="text-lg font-semibold text-gray-800">Пълно Каско</h3>
-          <p className="font-semibold text-primary">Под 2 &euro; на ден</p>
-          <p className="mt-1 text-sm text-gray-600">Изберете няколко стойности и сравнете цените.</p>
-          <div className="mt-5 grid grid-cols-3 gap-x-2 gap-y-5">
+        <section className="mt-6 text-center">
+          <h2 className="heading font-bold text-[#4b4f54]">Пълно Каско</h2>
+          <p className="mb-2 font-bold leading-tight text-primary">Под 2 &euro; на ден</p>
+          <p className="mb-6 text-sm leading-normal text-[#6c757d]">Изберете няколко стойности и сравнете цените.</p>
+          <div className="grid grid-cols-3 gap-4">
             {features.map(feature => (
               <div key={feature.title + feature.subtitle}>
-                <div className="mx-auto mb-2 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-primary/10 text-primary">
+                <div className="mx-auto mb-2 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-primary/[.08] text-primary">
                   <feature.Icon size={36} stroke={1.5}/>
                 </div>
-                <div className="text-sm font-semibold leading-tight text-primary">{feature.title}</div>
-                <div className="text-sm leading-tight text-gray-600">{feature.subtitle}</div>
+                <div className="flex min-h-[2.5em] items-end justify-center text-sm font-bold leading-tight text-primary">{feature.title}</div>
+                <div className="text-sm leading-tight text-[#6c757d]">{feature.subtitle}</div>
               </div>
             ))}
           </div>
@@ -178,24 +162,51 @@ export default () => {
       )}
 
       {selectedPrice && (
-        <>
-          <section className="bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm">
-            <h3 className="text-base sm:text-lg font-medium text-gray-800 mb-2 sm:mb-3">Изберете начин на обезщетяване</h3>
-            <div className="space-y-2 sm:space-y-3">
+        <div className="px-1 md:px-3">
+          <table className="mb-4 mt-4 hidden w-full text-left md:table">
+            <thead className="align-bottom">
+              <tr className="border-b border-[#dee2e6]">
+                <th scope="col" className="p-2">Начин на обезщетяване</th>
+                <th scope="col" className="p-2">Стандартна цена</th>
+                <th scope="col" className="p-2 text-xl font-medium leading-tight">Цена с {discountPercents}% ОТСТЪПКА</th>
+                <td/>
+              </tr>
+            </thead>
+            <tbody className="align-top">
               {offers.map(offer => (
-                <OfferCard key={offer.type} offer={offer} price={selectedPrice[offer.type]} discountPercents={discountPercents}
-                  onChoose={() => chooseOffer(offer.type)}/>
+                <tr key={offer.type} className="border-b border-[#dee2e6]">
+                  <td className="p-2"><OfferName offer={offer}/></td>
+                  <td className="whitespace-nowrap p-2">{formatCurrency(selectedPrice[offer.type].standard_price)}</td>
+                  <td className="whitespace-nowrap p-2 text-xl font-medium leading-tight text-primary">
+                    <span className="pulse">{formatCurrency(selectedPrice[offer.type].discount_price)}</span>
+                  </td>
+                  <td className="p-2 text-right"><ChooseButton offer={offer} onChoose={() => chooseOffer(offer.type)}/></td>
+                </tr>
               ))}
-            </div>
-            <p className="mt-3 text-sm text-gray-600">* В посочените цени е включен 2% данък върху застрахователните премии.</p>
-          </section>
-          <section className="p-3 sm:p-4 bg-gray-50 rounded-lg border border-gray-200" aria-label="Документи">
-            <div className="space-y-2">
-              {cartData.initial_data.documents.map(document => <DocumentLink key={document.href} document={document}/>)}
-            </div>
-          </section>
-        </>
+            </tbody>
+          </table>
+          <div className="mt-4 md:hidden">
+            {offers.map(offer => (
+              <div key={offer.type} className="mb-4 rounded-md border border-[#dee2e6] p-4">
+                <div className="mb-2"><OfferName offer={offer}/></div>
+                <p className="mb-1">Стандартна цена: {formatCurrency(selectedPrice[offer.type].standard_price)}</p>
+                <p className="mb-4">
+                  {discountPercents}% ОТСТЪПКА: <span className="pulse font-bold text-primary">{formatCurrency(selectedPrice[offer.type].discount_price)}</span>
+                </p>
+                <ChooseButton offer={offer} onChoose={() => chooseOffer(offer.type)} className="w-full"/>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-center text-[#6c757d]">* В посочените цени е включен 2% данък върху застрахователните премии.</p>
+          <ul aria-label="Документи" className="mt-6 divide-y divide-black/[.125] rounded-md border border-black/[.125]">
+            {cartData.initial_data.documents.map(document => (
+              <li key={document.href} className="px-4 py-2 text-primary [overflow-wrap:anywhere]">
+                <a href={document.href} target="_blank" rel="noopener noreferrer" className="underline"><Check/> {document.text}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-    </div>
+    </>
   )
 }

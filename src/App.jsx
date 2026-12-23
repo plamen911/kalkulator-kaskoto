@@ -15,10 +15,8 @@ export default () => {
   const Page = pages[step - 1]
 
   return (
-    <Layout>
-      <CascoCard step={step}>
-        <Page/>
-      </CascoCard>
+    <Layout step={step}>
+      {step === 1 ? <Page/> : <CascoCard><Page/></CascoCard>}
     </Layout>
   )
 }

@@ -1,34 +1,28 @@
-import Select from './Select'
-
 // A required text field with its label and error, or a dropdown when it gets `options`.
-// `panel` is for the white sections.
-export default ({ name, label, error, onChange, panel = false, options, ...props }) => {
-  const border = error
-    ? (panel ? 'border-error' : 'border-red-600 ring-2 ring-red-300 focus:ring-red-300 focus:border-red-600')
-    : 'border-gray-300 focus:ring-primary focus:border-primary'
+export default ({ name, label, error, onChange, options, placeholder, ...props }) => {
+  const shared = {
+    id: name,
+    name,
+    onChange: event => onChange(event.target.value),
+    required: true,
+    'aria-invalid': Boolean(error),
+    'aria-describedby': error ? `${name}-error` : undefined,
+    ...props,
+  }
 
   return (
-    <div>
-      <label id={`${name}-label`} htmlFor={name} className={panel ? 'block text-sm font-medium mb-1' : 'block text-sm sm:text-base font-medium text-white mb-1 sm:mb-2'}>
-        {label} <span className={panel ? 'text-primary' : 'text-red-300'}>*</span>
-      </label>
+    <div className="mb-4">
+      <label htmlFor={name} className="mb-2 inline-block uppercase">{label}</label>
       {options ? (
-        <Select id={name} labelId={`${name}-label`} options={options} onChange={onChange} error={error}
-          describedBy={error ? `${name}-error` : undefined} {...props}/>
+        <select className="field field-select" {...shared}>
+          <option value="">{placeholder}</option>
+          {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
       ) : (
-        <input
-          id={name}
-          name={name}
-          onChange={event => onChange(event.target.value)}
-          required
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${name}-error` : undefined}
-          className={`block w-full rounded-md shadow-sm text-base text-black touch-manipulation ${panel ? 'min-h-11 py-2.5' : 'py-3.5 sm:py-2.5'} ${border}`}
-          {...props}
-        />
+        <input className="field" placeholder={placeholder} {...shared}/>
       )}
       {error && (
-        <p id={`${name}-error`} role="alert" className={`mt-1.5 text-sm font-medium ${panel ? 'text-error' : 'text-red-100'}`}>{error}</p>
+        <p id={`${name}-error`} role="alert" className="mt-1 text-[.875em] text-[#ffdab9]">{error}</p>
       )}
     </div>
   )

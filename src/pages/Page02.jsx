@@ -11,6 +11,13 @@ import MessageModal from '../components/ui/MessageModal'
 import NavButtons from '../components/ui/NavButtons'
 import YesNoChoice from '../components/ui/YesNoChoice'
 
+const Question = ({ name, label, ...choice }) => (
+  <div className="mt-4 flex flex-wrap gap-x-3">
+    <span id={`${name}-label`} className="uppercase">{label}</span>
+    <YesNoChoice name={name} {...choice}/>
+  </div>
+)
+
 export default () => {
   const cartData = useSelector(state => state.cart.data)
   const dispatch = useDispatch()
@@ -150,17 +157,17 @@ export default () => {
 
   return (
     <>
-      <form ref={form} noValidate onSubmit={event => event.preventDefault()} className="space-y-4 sm:space-y-6">
+      <form ref={form} noValidate onSubmit={event => event.preventDefault()} className="pb-4">
         <Field name="reg_no" label="Рег. номер на МПС" value={regNo} onChange={setRegNo} error={errors.reg_no}
           maxLength="8" placeholder="Рег. номер на МПС"/>
         <Field name="reg_cert_no" label="Номер на талон" value={regCertNo} onChange={setRegCertNo} error={errors.reg_cert_no}
           maxLength="9" inputMode="numeric" placeholder="Номер на талон"/>
         <Field name="usage_id" label="Предназначение" value={usageId} onChange={setUsageId} error={errors.usage_id}
-          placeholder="Изберете предназначение"
+          placeholder="- Изберете -"
           options={Object.entries(vehicleUsages ?? {}).map(([value, label]) => ({ value, label }))}/>
-        <YesNoChoice name="wheel_position" label="Десен волан?" value={wheelPosition} onChange={setWheelPosition}/>
-        <YesNoChoice name="cabriolet" label="Кабриолет?" value={cabriolet} onChange={setCabriolet}/>
-        <YesNoChoice name="taxi_training" label="Такси/учебен?" value={taxiTraining} onChange={setTaxiTraining}/>
+        <Question name="wheel_position" label="Десен волан?" value={wheelPosition} onChange={setWheelPosition}/>
+        <Question name="cabriolet" label="Кабриолет?" value={cabriolet} onChange={setCabriolet}/>
+        <Question name="taxi_training" label="Такси/учебен?" value={taxiTraining} onChange={setTaxiTraining}/>
         <NavButtons onBack={goBack} onNext={goNext}/>
       </form>
       <MessageModal isOpen={contactModal.open} toggle={closeContactModal} messages={contactModal.messages}/>

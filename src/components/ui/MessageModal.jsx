@@ -1,5 +1,6 @@
 import { useSelector } from 'react-redux'
 import Dialog from './Dialog'
+import { Envelope, Headset, Phone } from './icons'
 
 export default ({ isOpen, toggle, messages = [], title = 'Нека Ви помогнем!' }) => {
   const initialData = useSelector(state => state.cart.data.initial_data)
@@ -9,25 +10,32 @@ export default ({ isOpen, toggle, messages = [], title = 'Нека Ви помо
   const email = initialData?.our_office_email
 
   return (
-    <Dialog title={title} onClose={toggle}>
-      <div className="space-y-2">
-        {messages.map(message => <p key={message}>{message}</p>)}
-      </div>
-      <div className="mt-5 border-t border-gray-200 pt-5 text-center">
-        <p className="text-sm text-gray-700">Свържете се с нас за съдействие:</p>
-        <p className="font-semibold text-primary">{initialData?.our_broker_name}</p>
-        <p className="text-sm text-gray-700">{initialData?.our_office_name}</p>
-        <div className="mt-3 flex flex-wrap justify-center gap-3">
+    <Dialog bare title={title} onClose={toggle}>
+      <div className="text-center">
+        <div className="mx-auto mb-4 flex h-[66px] w-[66px] items-center justify-center rounded-full bg-primary text-[27px] text-white">
+          <Headset/>
+        </div>
+        <h3 className="mb-4 text-xl font-bold leading-tight text-primary">{title}</h3>
+        {messages.map(message => <p key={message} className="mb-2 text-[#6c757d]">{message}</p>)}
+
+        <div className="mt-6 rounded-xl border border-[#f1dfe2] bg-[#faf3f4] p-[18px]">
+          <p className="mb-1 text-sm text-[#6c757d]">Свържете се с нас за съдействие:</p>
+          <p className="font-bold text-primary">{initialData?.our_broker_name}</p>
+          <p className="mb-4 text-sm text-[#6c757d]">{initialData?.our_office_name}</p>
           {phones.map(phone => (
             <a key={phone} href={`tel:${phone.replace(/\s/g, '')}`}
-              className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-primary px-6 py-2.5 text-base font-semibold text-white hover:bg-primary-dark">
-              {phone}
+              className="mb-2 block rounded-[9px] border border-[whitesmoke] bg-primary px-3.5 py-[9px] font-semibold text-white hover:bg-black">
+              <Phone/> {phone}
             </a>
           ))}
+          {email && (
+            <a href={`mailto:${email}`} className="mt-1 inline-block font-semibold text-primary hover:underline">
+              <Envelope/> {email}
+            </a>
+          )}
         </div>
-        {email && (
-          <a href={`mailto:${email}`} className="mt-3 inline-block break-all text-sm font-medium text-primary underline underline-offset-2">{email}</a>
-        )}
+
+        <button type="button" onClick={toggle} className="mt-4 rounded-md px-3 py-1.5 text-[#6c757d]">Затвори</button>
       </div>
     </Dialog>
   )
