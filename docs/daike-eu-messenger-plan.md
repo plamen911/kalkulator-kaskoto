@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Status:** live since 2026-12-23.
+
 **Goal:** Clients open and stay on `https://daike.eu/kaskoto/`, and each further calculator is one more line in a list.
 
 **Architecture:** A small Cloudflare Worker („the messenger“) answers `daike.eu/<name>`, takes the files from that calculator's Cloudflare Pages project and hands them over. The calculators are still published separately. Laravel and the APIs do not change.
@@ -93,27 +95,27 @@
 - [x] **Step 3:** Change the manifest as tested. In `vite.config.js` add `base: './'`.
 - [x] **Step 4:** In `deploy.sh`, after the build, stop unless `dist/index.html` contains `src="./assets/`: `the build would not work at daike.eu/kaskoto/`.
 - [x] **Step 5:** `./deploy.sh --dry-run` after committing `Let the calculator run from any folder`. Expected: all tests pass, `nothing was published`.
-- [ ] **Step 6: [ASK]** `./deploy.sh`. Then check that kaskoto.zastrahovaite.com still opens and shows prices. Nothing changes for clients.
+- [x] **Step 6: [ASK]** `./deploy.sh`. Then check that kaskoto.zastrahovaite.com still opens and shows prices. Nothing changes for clients.
 
 ### Task 3: Publish the messenger on a test address
 
 **Files:** Create `wrangler.jsonc`, `deploy.sh`, `README.md` in `daike-router`.
 
-- [ ] **Step 1:** `wrangler.jsonc`: name `daike-router`, main `src/index.js`, `workers_dev: false`, and one route: `daike.eu/kaskoto-test*`, zone `daike.eu`.
-- [ ] **Step 2:** `deploy.sh`, in the style of Каското's: refuse uncommitted changes, `npm test`, `--dry-run` stops there, ask, `npx --yes wrangler@4 deploy`, then check that every published address answers 200 and that `https://daike.eu/` and `https://daike.eu/api/kaskoto` still do.
-- [ ] **Step 3:** `README.md`: what it does, and **how to add a calculator**: publish it as a Pages project with `base: './'` and a relative manifest; check that its API accepts `https://daike.eu`; add a line in `calculators` and a route; `./deploy.sh`. Also: names in use by Laravel (`c`, `api`, `public`, `star-admin`), a setting saved in the browser needs the calculator's name in its key because all share daike.eu, and how to go back (`npx wrangler@4 rollback`).
-- [ ] **Step 4:** Commit. **[ASK]** `./deploy.sh`. Clients do not know this address.
-- [ ] **Step 5:** Playwright, by a script outside the project, on `https://daike.eu/kaskoto-test/` at 375 and 1200px: 19 amounts, both „Избери“ buttons, page 2 opens, no console errors, every file from daike.eu, address bar unchanged. No lookup and no order.
-- [ ] **Step 6:** Speed: load the page and its script 20 times each from `kaskoto.pages.dev` and `daike.eu/kaskoto-test/`, compare the medians. Expected: at most 50 ms more. Otherwise stop and discuss.
-- [ ] **Step 7:** Plamen, on a phone: vehicle lookup, contract preview, one test order with both emails.
+- [x] **Step 1:** `wrangler.jsonc`: name `daike-router`, main `src/index.js`, `workers_dev: false`, and one route: `daike.eu/kaskoto-test*`, zone `daike.eu`.
+- [x] **Step 2:** `deploy.sh`, in the style of Каското's: refuse uncommitted changes, `npm test`, `--dry-run` stops there, ask, `npx --yes wrangler@4 deploy`, then check that every published address answers 200 and that `https://daike.eu/` and `https://daike.eu/api/kaskoto` still do.
+- [x] **Step 3:** `README.md`: what it does, and **how to add a calculator**: publish it as a Pages project with `base: './'` and a relative manifest; check that its API accepts `https://daike.eu`; add a line in `calculators` and a route; `./deploy.sh`. Also: names in use by Laravel (`c`, `api`, `public`, `star-admin`), a setting saved in the browser needs the calculator's name in its key because all share daike.eu, and how to go back (`npx wrangler@4 rollback`).
+- [x] **Step 4:** Commit. **[ASK]** `./deploy.sh`. Clients do not know this address.
+- [x] **Step 5:** Playwright, by a script outside the project, on `https://daike.eu/kaskoto-test/` at 375 and 1200px: 19 amounts, both „Избери“ buttons, page 2 opens, no console errors, every file from daike.eu, address bar unchanged. No lookup and no order.
+- [x] **Step 6:** Speed: load the page and its script 20 times each from `kaskoto.pages.dev` and `daike.eu/kaskoto-test/`, compare the medians. Expected: at most 50 ms more. Otherwise stop and discuss.
+- [x] **Step 7:** Plamen, on a phone: vehicle lookup, contract preview, one test order with both emails.
 
 ### Task 4: Switch daike.eu/kaskoto
 
-- [ ] **Step 1: [ASK]** Add the route `daike.eu/kaskoto*` and publish. The redirect still wins, so clients notice nothing.
-- [ ] **Step 2: [ASK]** In Cloudflare → daike.eu → Redirect Rules, change „Каското: short link“ so that it catches only capital letters, and leads to `https://daike.eu/kaskoto/` (302, query string kept):
+- [x] **Step 1: [ASK]** Add the route `daike.eu/kaskoto*` and publish. The redirect still wins, so clients notice nothing.
+- [x] **Step 2: [ASK]** In Cloudflare → daike.eu → Redirect Rules, change „Каското: short link“ so that it catches only capital letters, and leads to `https://daike.eu/kaskoto/` (302, query string kept):
   `(lower(http.request.uri.path) in {"/kaskoto" "/kaskoto/"} and http.request.uri.path ne "/kaskoto" and http.request.uri.path ne "/kaskoto/")`
-- [ ] **Step 3:** Check with `curl`: `/kaskoto/` 200; `/kaskoto?fbclid=x` → `/kaskoto/?fbclid=x`; `/Kaskoto` → `/kaskoto/`; `/`, `/api/kaskoto` and `/c/kaskoto-assets/index.js` still 200. Repeat Task 3 step 5 on `/kaskoto/`.
-- [ ] **Step 4: [ASK]** Change the target of „Каското: new address“ (`/c/kaskoto`) to `https://daike.eu/kaskoto/`.
+- [x] **Step 3:** Check with `curl`: `/kaskoto/` 200; `/kaskoto?fbclid=x` → `/kaskoto/?fbclid=x`; `/Kaskoto` → `/kaskoto/`; `/`, `/api/kaskoto` and `/c/kaskoto-assets/index.js` still 200. Repeat Task 3 step 5 on `/kaskoto/`.
+- [x] **Step 4: [ASK]** Change the target of „Каското: new address“ (`/c/kaskoto`) to `https://daike.eu/kaskoto/`.
 
 **To go back:** set „Каското: short link“ to its old filter and target, `https://kaskoto.zastrahovaite.com/`. It works at once, without publishing anything.
 
@@ -121,13 +123,13 @@
 
 **Files:** Каското: `index.html`, `deploy.sh`, `tests/look.spec.js`, `CLAUDE.md`, `AGENTS.md`, `docs/cloudflare-and-look-plan.md`.
 
-- [ ] **Step 1:** Write the failing test `Google and Facebook get the main address`: canonical and `og:url` are `https://daike.eu/kaskoto/`, `og:image` and `twitter:image` are `https://daike.eu/kaskoto/og-casco.jpg`.
-- [ ] **Step 2:** Change `index.html`; `npm test`. Expected: all pass.
-- [ ] **Step 3:** At its end, `deploy.sh` also checks that `https://daike.eu/kaskoto/` serves the new commit, and only warns if not.
-- [ ] **Step 4:** Update the notes. In `cloudflare-and-look-plan.md`, Task 7: the button on the WordPress page leads to `https://daike.eu/kaskoto/`.
-- [ ] **Step 5:** Commit. **[ASK]** `./deploy.sh`.
-- [ ] **Step 6: [ASK]** Remove `kaskoto-test` from the messenger's list and routes, and publish it.
-- [ ] **Step 7: [ASK]** Remove the unfinished `imushtestvo.zastrahovaite.com` from the Pages project `propcalc`.
+- [x] **Step 1:** Write the failing test `Google and Facebook get the main address`: canonical and `og:url` are `https://daike.eu/kaskoto/`, `og:image` and `twitter:image` are `https://daike.eu/kaskoto/og-casco.jpg`.
+- [x] **Step 2:** Change `index.html`; `npm test`. Expected: all pass.
+- [x] **Step 3:** At its end, `deploy.sh` also checks that `https://daike.eu/kaskoto/` serves the new commit, and reports an error if not. It waits up to half a minute: a new version reached daike.eu a few seconds later than pages.dev.
+- [x] **Step 4:** Update the notes. In `cloudflare-and-look-plan.md`, Task 7: the button on the WordPress page leads to `https://daike.eu/kaskoto/`.
+- [x] **Step 5:** Commit. **[ASK]** `./deploy.sh`.
+- [x] **Step 6: [ASK]** Remove `kaskoto-test` from the messenger's list and routes, and publish it.
+- [x] **Step 7: [ASK]** Remove the unfinished `imushtestvo.zastrahovaite.com` from the Pages project `propcalc`.
 
 ## Not in this plan
 

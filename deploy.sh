@@ -83,19 +83,19 @@ step "Publishing"
 npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch=main \
   --commit-hash="$COMMIT" --commit-dirty=true
 
-step "Checking $SITE"
-for attempt in 1 2 3 4 5 6; do
-  page="$(curl -sS --fail --max-time 20 "$SITE/" || true)"
-  if [[ "$page" == *"$COMMIT"* ]]; then
-    echo "    It serves this build."
-    page="$(curl -sS --fail --max-time 20 "$MAIN/" || true)"
-    if [[ "$page" == *"$COMMIT"* ]]; then
-      echo "    So does $MAIN/"
-    else
-      echo "    Warning: $MAIN/ does not serve it yet. Open it in a minute; if it is still old, see daike-router." >&2
+# Prints whether the address serves this build. A new version may need a few seconds.
+serves_build() {
+  local attempt
+  for attempt in 1 2 3 4 5 6; do
+    if [[ "$(curl -sS --fail --max-time 20 "$1/" || true)" == *"$COMMIT"* ]]; then
+      echo "    $1/ serves this build."
+      return 0
     fi
-    exit 0
-  fi
-  [[ $attempt -eq 6 ]] || sleep 5
-done
-die "published, but $SITE does not serve this build yet. Open it in a minute and check."
+    [[ $attempt -eq 6 ]] || sleep 5
+  done
+  return 1
+}
+
+step "Checking"
+serves_build "$SITE" || die "published, but $SITE does not serve this build yet. Open it in a minute and check."
+serves_build "$MAIN" || die "$SITE has this build, but $MAIN/ does not show it. See daike-router."
