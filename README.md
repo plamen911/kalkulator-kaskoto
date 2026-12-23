@@ -38,4 +38,5 @@ It goes to the Cloudflare Pages project `kaskoto`. A git push publishes nothing.
 The API is in the `calc-api` project. It answers only the sites in `app.cors_allowed_origins`,
 so a new address of this page has to be added and deployed there first.
 
-The old pages on zastrahovaite.com and daike.eu are published from the branch `main`, over FTP.
+The old pages on zastrahovaite.com and daike.eu are published over FTP from the commit `3794563`, the last one before the new calculator
+(`git switch -c old-form 3794563`).

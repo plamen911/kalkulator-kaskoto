@@ -94,7 +94,8 @@ with a transparent background: the JPG shows as a white box on the grey page.
   `kaskoto` pointing to the project's `pages.dev` address.
 - `index.html` gets a canonical link and a full address for the preview image, which today is
   relative. Facebook needs a full one.
-- The old FTP `deploy.sh` stays on `main` until the switch, for urgent fixes to the live pages.
+- The old FTP `deploy.sh` is in the commit `3794563`, for urgent fixes to the live WordPress page.
+  `main` has the new calculator since 2026-12-23.
 
 ## Old pages, at the switch
 
