@@ -146,3 +146,12 @@ test('a new page gets the focus and says which step it is', async ({ page }) => 
   await expect(page.getByRole('group', { name: 'Стъпка 1 от 5: Оферта' })).toBeFocused()
   await expect(next(page)).toHaveCount(0)
 })
+
+// The calculator is shown at daike.eu/kaskoto/ too, where / is another site.
+test('the app on the phone opens the calculator\'s own folder', async ({ request }) => {
+  const manifest = await (await request.get('/manifest.webmanifest')).json()
+  expect(manifest.start_url).toBe('./')
+  expect(manifest.scope).toBe('./')
+  expect(manifest.id).toBeUndefined()
+  for (const icon of manifest.icons) expect(icon.src).not.toMatch(/^\//)
+})

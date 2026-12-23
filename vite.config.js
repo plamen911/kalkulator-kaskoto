@@ -10,6 +10,8 @@ export default defineConfig(({ mode }) => {
   const apiPath = env.VITE_API_PATH || '/api/v1/kaskoto'
 
   return {
+    // The same build runs at kaskoto.zastrahovaite.com/ and in a folder, daike.eu/kaskoto/.
+    base: './',
     plugins: [react()],
     server: {
       proxy: {

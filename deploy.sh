@@ -54,6 +54,7 @@ js_files=(dist/assets/index-*.js)
 sed -i.bak "s|</head>|<meta name=\"commit\" content=\"$COMMIT\"></head>|" dist/index.html
 rm dist/index.html.bak
 grep -qF "$COMMIT" dist/index.html || die "could not mark the build with its commit"
+grep -qF 'src="./assets/' dist/index.html || die "the build would not work at daike.eu/kaskoto/"
 grep -rqF "$API" dist/assets || die "the build does not use $API"
 ! grep -rqF "daike.eu/api" dist || die "the build still uses the old API on daike.eu"
 echo "    The build uses $API"
