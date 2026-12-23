@@ -65,7 +65,7 @@
 - Produces: `calculators`, an object of folder name → Pages address, with `'kaskoto-test'` and `'kaskoto'`, both `https://kaskoto.pages.dev`.
 - Produces: `handle(request: Request, fetcher = fetch): Promise<Response>`. The default export is `{ fetch: request => handle(request) }`.
 
-- [ ] **Step 1:** Write the failing tests. `fetcher` is a stand-in that records what it was asked for.
+- [x] **Step 1:** Write the failing tests. `fetcher` is a stand-in that records what it was asked for.
 
 | Request | Expected |
 |---|---|
@@ -79,20 +79,20 @@
 | `fetcher` throws, or answers 500 | 503, `retry-after: 30`, „В момента калкулаторът не може да се зареди. Моля, опитайте отново след малко.“ |
 | `/kaskoto-info`, `/toString` | the original request goes on unchanged to Laravel |
 
-- [ ] **Step 2:** `npm test`. Expected: all fail, `handle` is missing.
-- [ ] **Step 3:** Implement `handle`. Look names up with `Object.hasOwn`. Pass on only `accept`, `if-none-match`, `if-modified-since` and `user-agent`.
-- [ ] **Step 4:** `npm test`. Expected: all pass.
-- [ ] **Step 5:** `git init`, commit: `Serve the calculators under daike.eu`.
+- [x] **Step 2:** `npm test`. Expected: all fail, `handle` is missing.
+- [x] **Step 3:** Implement `handle`. Look names up with `Object.hasOwn`. Pass on only `accept`, `if-none-match`, `if-modified-since` and `user-agent`.
+- [x] **Step 4:** `npm test`. Expected: all pass.
+- [x] **Step 5:** `git init`, commit: `Serve the calculators under daike.eu`.
 
 ### Task 2: Каското works from a folder
 
 **Files:** Modify `vite.config.js`, `public/manifest.webmanifest`, `deploy.sh`, `tests/look.spec.js`.
 
-- [ ] **Step 1:** Write the failing test `the app on the phone opens the calculator's own folder`: in `manifest.webmanifest`, `start_url` and `scope` are `./`, there is no `id`, and no icon address begins with `/`.
-- [ ] **Step 2:** `npx playwright test look -g "own folder"`. Expected: fails.
-- [ ] **Step 3:** Change the manifest as tested. In `vite.config.js` add `base: './'`.
-- [ ] **Step 4:** In `deploy.sh`, after the build, stop unless `dist/index.html` contains `src="./assets/`: `the build would not work at daike.eu/kaskoto/`.
-- [ ] **Step 5:** `./deploy.sh --dry-run` after committing `Let the calculator run from any folder`. Expected: all tests pass, `nothing was published`.
+- [x] **Step 1:** Write the failing test `the app on the phone opens the calculator's own folder`: in `manifest.webmanifest`, `start_url` and `scope` are `./`, there is no `id`, and no icon address begins with `/`.
+- [x] **Step 2:** `npx playwright test look -g "own folder"`. Expected: fails.
+- [x] **Step 3:** Change the manifest as tested. In `vite.config.js` add `base: './'`.
+- [x] **Step 4:** In `deploy.sh`, after the build, stop unless `dist/index.html` contains `src="./assets/`: `the build would not work at daike.eu/kaskoto/`.
+- [x] **Step 5:** `./deploy.sh --dry-run` after committing `Let the calculator run from any folder`. Expected: all tests pass, `nothing was published`.
 - [ ] **Step 6: [ASK]** `./deploy.sh`. Then check that kaskoto.zastrahovaite.com still opens and shows prices. Nothing changes for clients.
 
 ### Task 3: Publish the messenger on a test address
