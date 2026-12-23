@@ -138,3 +138,20 @@ Every deploy and every change to a live page is confirmed first.
 The client's ZIP redesigns the end of page 4 (documents, consent, buttons) and the confirmation
 card on page 5. The client has approved that look, so these parts follow it. Everything else,
 the header and the steps included, follows the home insurance calculator.
+
+## Change, 2026-12-23: all pages follow the client's ZIP
+
+Teodor wants the look of his ZIP on every page. This replaces the home insurance look. The ZIP is
+commit 3794563 with his changes to the end of page 4, page 5 and the help window, so pages 1 to 4 go
+back to the earlier look, rebuilt in Tailwind. Bootstrap does not come back.
+
+Different from the ZIP on purpose:
+
+- The logo header is on every page: the ZIP was made to be embedded in a site that has one.
+- The documents section on page 4 stays as it was, with the contract filled in with the client's details.
+- No delivery address, and the approved sentence with art. 325.
+- The explanation of an offer opens in a window on click: pointing at an icon does not work on phones.
+- „Предназначение“ is required on page 2, and API errors, the retry button and the loading text stay.
+- The consent text stays white when it is not ticked: the ZIP's red on red cannot be read.
+- „Избери“ stays on one line, and on tablets the content is a little wider, so that the table fits.
+- „Добави на телефона“ stays.
