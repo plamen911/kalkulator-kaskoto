@@ -156,3 +156,8 @@ Different from the ZIP on purpose:
 - The consent text stays white when it is not ticked: the ZIP's red on red cannot be read.
 - „Избери“ stays on one line, and on tablets the content is a little wider, so that the table fits.
 - „Добави на телефона“ stays.
+
+## Change, 2026-12-24: the dropdowns follow the home insurance calculator
+
+The two dropdowns (amount, „Предназначение“) look and open like „Обект и допълнения“ on
+https://daike.eu/imushtestvo/, not like the ZIP. The numbers in `src/index.css` are measured there.

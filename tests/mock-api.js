@@ -52,7 +52,13 @@ export async function mockApi (page, { initial = offers, offersFail = false, veh
 
 export const choose = (page, id) => page.locator('label').filter({ has: page.locator('#' + id) }).click()
 
-export const pickAmount = page => page.locator('#priceSelect').selectOption('3579.04')
+// Opens one of our own dropdowns (components/ui/Select.jsx) and picks an option.
+export const pick = async (page, id, option) => {
+  await page.locator('#' + id).click()
+  await page.getByRole('option', { name: option }).click()
+}
+
+export const pickAmount = page => pick(page, 'priceSelect', /3\s?579,04/)
 export const offer = (page, name) => page.getByRole('button', { name: `Избери „${name}“` })
 export const chooseTrustedService = page => offer(page, 'С право на Доверен сервиз').click()
 
@@ -61,7 +67,7 @@ export const next = page => page.getByRole('button', { name: /^Продължи/
 export const fillVehicle = async page => {
   await page.locator('#reg_no').fill('EH1234AB')
   await page.locator('#reg_cert_no').fill('123456789')
-  await page.locator('#usage_id').selectOption('Лични нужди')
+  await pick(page, 'usage_id', 'Лични нужди')
 }
 
 export const fillClient = async page => {

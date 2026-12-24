@@ -15,6 +15,7 @@ import { formatCurrency } from '../utils/utils'
 import { ArrowUp, Check, ChevronRight } from '../components/ui/icons'
 import InfoButton from '../components/ui/InfoButton'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
+import Select from '../components/ui/Select'
 
 const OfferName = ({ offer }) => {
   const words = offer.label.split(' ')
@@ -124,16 +125,14 @@ export default () => {
   return (
     <>
       <div className="rounded-md bg-primary px-3 py-2 text-white">
-        <label htmlFor="priceSelect" className="mb-2 block text-center text-sm">
+        <label id="priceSelect-label" htmlFor="priceSelect" className="mb-2 block text-center text-sm">
           За лек автомобил до 9 места и товарен до 3.5 тона
         </label>
-        <select id="priceSelect" value={selectedPrice?.insurance_amount ?? ''} onChange={event => chooseAmount(event.target.value)}
-          className="field field-select rounded-lg py-2 pl-4 text-xl leading-normal">
-          <option value="">Изберете стойност</option>
-          {(cartData.initial_data?.amounts ?? []).map(({ insurance_amount: amount }) => (
-            <option key={amount} value={amount}>{formatCurrency(amount)}</option>
-          ))}
-        </select>
+        <Select id="priceSelect" labelId="priceSelect-label" value={String(selectedPrice?.insurance_amount ?? '')}
+          onChange={chooseAmount} placeholder="Изберете стойност"
+          options={(cartData.initial_data?.amounts ?? []).map(({ insurance_amount: amount }) => (
+            { value: String(amount), label: formatCurrency(amount) }
+          ))}/>
         {!selectedPrice && (
           <div className="mt-2 flex justify-between px-4 text-xl leading-none">
             <ArrowUp className="blink-up"/>

@@ -46,7 +46,7 @@ test('page 2 keeps what was typed when the client goes back to the prices', asyn
   await chooseTrustedService(page)
   await expect(page.locator('#reg_no')).toHaveValue('CB9999AA')
   await expect(page.locator('#reg_cert_no')).toHaveValue('123456789')
-  await expect(page.locator('#usage_id')).toHaveValue('1')
+  await expect(page.locator('#usage_id')).toHaveText('Лични нужди')
   await expect(page.locator('#cabriolet-yes')).toBeChecked()
   // The new number is looked up: the old vehicle must not stay in the order
   await choose(page, 'cabriolet-no')
