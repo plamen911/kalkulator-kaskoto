@@ -9,14 +9,7 @@ import Field from '../components/ui/Field'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import MessageModal from '../components/ui/MessageModal'
 import NavButtons from '../components/ui/NavButtons'
-import YesNoChoice from '../components/ui/YesNoChoice'
-
-const Question = ({ name, label, ...choice }) => (
-  <div className="mt-4 flex flex-wrap gap-x-3">
-    <span id={`${name}-label`} className="uppercase">{label}</span>
-    <YesNoChoice name={name} {...choice}/>
-  </div>
-)
+import YesNoButtons from '../components/ui/YesNoButtons'
 
 export default () => {
   const cartData = useSelector(state => state.cart.data)
@@ -165,9 +158,9 @@ export default () => {
         <Field name="usage_id" label="Предназначение" value={usageId} onChange={setUsageId} error={errors.usage_id}
           placeholder="- Изберете -"
           options={Object.entries(vehicleUsages ?? {}).map(([value, label]) => ({ value, label }))}/>
-        <Question name="wheel_position" label="Десен волан?" value={wheelPosition} onChange={setWheelPosition}/>
-        <Question name="cabriolet" label="Кабриолет?" value={cabriolet} onChange={setCabriolet}/>
-        <Question name="taxi_training" label="Такси/учебен?" value={taxiTraining} onChange={setTaxiTraining}/>
+        <YesNoButtons name="wheel_position" label="Десен волан?" value={wheelPosition} onChange={setWheelPosition}/>
+        <YesNoButtons name="cabriolet" label="Кабриолет?" value={cabriolet} onChange={setCabriolet}/>
+        <YesNoButtons name="taxi_training" label="Такси/учебен?" value={taxiTraining} onChange={setTaxiTraining}/>
         <NavButtons onBack={goBack} onNext={goNext}/>
       </form>
       <MessageModal isOpen={contactModal.open} toggle={closeContactModal} messages={contactModal.messages}/>

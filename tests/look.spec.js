@@ -107,12 +107,33 @@ for (const width of [320, 375, 768, 1200]) {
   })
 }
 
-test('the vehicle questions have visible radio buttons', async ({ page }) => {
-  await mockApi(page)
-  await goToStep(page, 2)
-  const radio = await page.getByRole('radiogroup', { name: 'Кабриолет?' }).getByRole('radio', { name: 'Не' }).boundingBox()
-  expect(radio.width).toBeGreaterThanOrEqual(15)
-})
+// Measured from „Отстояние от воден басейн“ on https://daike.eu/imushtestvo/
+for (const width of [320, 375, 1200]) {
+  test(`the vehicle questions have the buttons of the home insurance calculator at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await mockApi(page)
+    await goToStep(page, 2)
+    const field = await page.locator('#reg_no').boundingBox()
+    for (const name of ['Десен волан?', 'Кабриолет?', 'Такси/учебен?']) {
+      const group = page.getByRole('group', { name })
+      const [yes, no] = [group.getByText('Да', { exact: true }), group.getByText('Не', { exact: true })]
+      const [left, right] = [await yes.boundingBox(), await no.boundingBox()]
+      expect([left.height, right.height]).toEqual([44, 44])
+      expect(left.x).toBeCloseTo(field.x, 0)
+      expect(right.x + right.width).toBeCloseTo(field.x + field.width, 0)
+      expect(right.x - left.x - left.width).toBeCloseTo(8, 0)
+      await expect(no).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+      await expect(no).toHaveCSS('color', 'rgb(139, 33, 49)')
+      await expect(yes).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      await expect(yes).toHaveCSS('border', '1px solid rgba(255, 255, 255, 0.5)')
+      await expect(yes).toHaveCSS('border-radius', '6px')
+      await yes.click()
+      await expect(group.getByRole('radio', { name: 'Да' })).toBeChecked()
+      await expect(yes).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+      await expect(no).toHaveCSS('color', 'rgb(255, 255, 255)')
+    }
+  })
+}
 
 test('the chassis number stays on one line on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 })
