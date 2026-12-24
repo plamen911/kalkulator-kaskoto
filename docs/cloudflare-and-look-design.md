@@ -161,3 +161,4 @@ Different from the ZIP on purpose:
 
 The two dropdowns (amount, „Предназначение“) look and open like „Обект и допълнения“ on
 https://daike.eu/imushtestvo/, not like the ZIP. The numbers in `src/index.css` are measured there.
+The text fields are as high as the dropdowns (47px).

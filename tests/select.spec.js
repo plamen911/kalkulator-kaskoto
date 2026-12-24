@@ -113,3 +113,15 @@ test('a missing choice is marked and has its label', async ({ page }) => {
   await expect(field).toBeFocused()
   await expect(field).toHaveAccessibleDescription('Моля, изберете предназначение на автомобила.')
 })
+
+test('the text fields are as high as the dropdown', async ({ page }) => {
+  await mockApi(page)
+  await goToStep(page, 2)
+  const height = async id => (await page.locator('#' + id).boundingBox()).height
+  for (const id of ['reg_no', 'reg_cert_no', 'usage_id']) expect(await height(id)).toBe(47)
+  await next(page).click()
+  await expect(page.locator('#reg_no')).toHaveAttribute('aria-invalid', 'true')
+  expect(await height('reg_no')).toBe(47)
+  await goToStep(page, 4)
+  for (const id of ['client_names', 'id_number', 'address', 'phone', 'email']) expect(await height(id)).toBe(47)
+})

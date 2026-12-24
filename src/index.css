@@ -28,6 +28,7 @@
   /* The headings and fields of the client's design (Bootstrap 5.2) */
   .heading { margin-bottom: .5rem; font-size: min(calc(1.275rem + .3vw), 1.5rem); font-weight: 500; line-height: 1.2; }
   .field {
+    height: 47px; /* as high as .select */
     @apply block w-full rounded-md border border-[#ced4da] bg-white px-3 py-1.5 text-base text-[#212529] touch-manipulation;
     @apply focus:border-[#86b7fe] focus:ring-4 focus:ring-[#0d6efd]/25;
   }

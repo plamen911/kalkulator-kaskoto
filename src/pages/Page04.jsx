@@ -23,7 +23,7 @@ const CountQuestion = ({ name, label, placeholder, value, onChange }) => (
       <input inputMode="numeric" autoComplete="off" id={name} name={name} value={value} placeholder={placeholder}
         onChange={event => onChange(event.target.value.replace(/\D/g, '').slice(0, 2))}
         className="field relative min-w-0 rounded-r-none focus:z-10"/>
-      <span aria-hidden="true" className="-ml-px rounded-r-md border border-[#ced4da] bg-[#e9ecef] px-3 py-1.5">бр.</span>
+      <span aria-hidden="true" className="-ml-px flex items-center rounded-r-md border border-[#ced4da] bg-[#e9ecef] px-3">бр.</span>
     </div>
   </div>
 )
