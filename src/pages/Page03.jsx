@@ -17,7 +17,7 @@ const rows = [
   ['Предназначение', 'vehicle_usage'],
   ['Вид гориво', 'vehicle_fuel_type'],
   ['Кубатура', 'ccm_ton'],
-  ['Мощност (кВт)', 'engine_power'],
+  ['Мощност (kW)', 'engine_power'],
   ['Общо тегло (кг.)', 'tonage'],
   ['Дата на първа регистрация', 'first_reg'],
 ]

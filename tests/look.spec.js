@@ -169,5 +169,5 @@ test('Google and Facebook get the main address', async ({ request }) => {
 test('page 3 shows the engine power in kilowatts', async ({ page }) => {
   await mockApi(page)
   await goToStep(page, 3)
-  await expect(page.getByText('Мощност (кВт)')).toBeVisible()
+  await expect(page.getByText('Мощност (kW)')).toBeVisible()
 })
