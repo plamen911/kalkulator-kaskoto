@@ -164,3 +164,10 @@ test('Google and Facebook get the main address', async ({ request }) => {
     expect(html).toContain(`<meta ${name} content="https://daike.eu/kaskoto/og-casco.jpg" />`)
   }
 })
+
+// Лев Инс sends kilowatts, not horsepower.
+test('page 3 shows the engine power in kilowatts', async ({ page }) => {
+  await mockApi(page)
+  await goToStep(page, 3)
+  await expect(page.getByText('Мощност (кВт)')).toBeVisible()
+})
